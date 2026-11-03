@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Nhà Việt - Nền tảng tìm kiếm bất động sản trên toàn quốc" />
+    <title>Nhà Việt | Bất động sản dành cho bạn</title>
+    <!-- Favicon Nhà Việt -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate icon" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/homepage.css" />
+    <link rel="stylesheet" href="/css/header-footer.css" />
+  </head>
+  <body>
+    <svg class="svg-defs" aria-hidden="true">
+      <symbol id="i-home" viewBox="0 0 24 24">
+        <path d="m3 11 9-8 9 8M5 10v11h14V10M9 21v-7h6v7" />
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 3.5-6 8-6s7.2 2 8 6"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    </svg>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="logo" href="/html/homepage.html" aria-label="Nhà Việt">
+          <span class="logo-icon"><svg><use href="#i-home"></use></svg></span>
+          <span>
+            <strong>NHÀ VIỆT</strong>
+            <small>NƠI AN CƯ LẠC NGHIỆP</small>
+          </span>
+        </a>
+
+        <nav class="main-nav" aria-label="Điều hướng chính">
+          <a href="/html/page2.html">Nhà đất bán</a>
+          <a href="/html/page3.html">Nhà đất cho thuê</a>
+          <a href="/html/page4.html">Dự án</a>
+          <a href="/html/page5.html">Tin tức</a>
+          <a href="#">Wiki BĐS</a>
+        </nav>
+
+        <div class="header-actions">
+          <a class="icon-button" href="#" aria-label="Tin đã lưu"><svg><use href="#i-heart"></use></svg></a>
+          <a class="login-link" href="/html/login.html"><svg><use href="#i-user"></use></svg>Đăng nhập</a>
+          <a class="post-button outline" href="#"><svg><use href="#i-plus"></use></svg>Đăng tin</a>
+        </div>
+
+        <details class="mobile-nav">
+          <summary aria-label="Mở menu"><svg><use href="#i-menu"></use></svg></summary>
+          <div class="mobile-menu">
+            <a href="/html/login.html">Đăng nhập / Đăng ký</a>
+            <a href="/html/page2.html">Nhà đất bán</a>
+            <a href="/html/page3.html">Nhà đất cho thuê</a>
+            <a href="/html/page4.html">Dự án</a>
+            <a href="/html/page5.html">Tin tức</a>
+            <a href="#">Wiki BĐS</a>
+          </div>
+        </details>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+          <p class="eyebrow">NƠI AN CƯ, VỮNG TƯƠNG LAI</p>
+          <h1>Tìm ngôi nhà dành riêng cho bạn</h1>
+          <p class="hero-sub">Hàng ngàn bất động sản được cập nhật mỗi ngày trên khắp Việt Nam</p>
+
+          <form class="search-panel" action="#listings">
+            <div class="tabs">
+              <input checked id="sale" name="purpose" type="radio" />
+              <label for="sale">Nhà đất bán</label>
+              <input id="rent" name="purpose" type="radio" />
+              <label for="rent">Nhà đất cho thuê</label>
+              <input id="project" name="purpose" type="radio" />
+              <label for="project">Dự án</label>
+            </div>
+            <div class="search-row">
+              <label class="select-field">
+                <span class="sr-only">Loại nhà đất</span>
+                <select>
+                  <option>Loại nhà đất</option>
+                  <option>Căn hộ chung cư</option>
+                  <option>Nhà riêng</option>
+                  <option>Đất nền</option>
+                </select>
+              </label>
+              <label class="search-input">
+                <svg><use href="#i-search"/></svg>
+                <input type="search" placeholder="Tìm theo khu vực, dự án..." />
+              </label>
+              <label class="select-field location-field">
+                <svg><use href="#i-pin"/></svg>
+                <span class="sr-only">Khu vực</span>
+                <select>
+                  <option>Toàn quốc</option>
+                  <option>Hà Nội</option>
+                  <option>TP. Hồ Chí Minh</option>
+                  <option>Đà Nẵng</option>
+                </select>
+              </label>
+              <button class="search-button" type="submit">Tìm kiếm</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="quick-stats" aria-label="Thống kê">
+        <div><strong>120.000+</strong><span>Tin đang hiển thị</span></div>
+        <div><strong>63</strong><span>Tỉnh thành</span></div>
+        <div><strong>2.500+</strong><span>Dự án nổi bật</span></div>
+        <div><strong>15 năm</strong><span>Đồng hành cùng bạn</span></div>
+      </section>
+
+      <section class="section" id="listings">
+        <div class="section-heading">
+          <div><p class="kicker">KHÁM PHÁ NGAY</p><h2>Bất động sản dành cho bạn</h2></div>
+          <a href="#listings">Xem tất cả <svg><use href="#i-next"/></svg></a>
+        </div>
+
+        <div class="listing-grid">
+          <article class="card">
+            <div class="image-wrap">
+              <img src="https://images.unsplash.com/photo-1655265173214-77882268bc64?auto=format&fit=crop&w=900&q=85" alt="Căn hộ hiện đại với cửa kính lớn" />
+              <span class="badge">NỔI BẬT</span>
+              <button class="save" aria-label="Lưu tin"><svg><use href="#i-heart"/></svg></button>
+            </div>
+            <div class="card-body">
+              <h3>Căn hộ cao cấp view sông, nội thất sang trọng</h3>
+              <div class="details"><strong>6,8 tỷ</strong><span>92 m² · 2 PN</span></div>
+              <p><svg><use href="#i-pin"/></svg> Thủ Đức, TP. Hồ Chí Minh</p>
+              <div class="card-footer"><span>Đăng hôm nay</span><span class="avatar">NV</span></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="image-wrap">
+              <img src="https://images.unsplash.com/photo-1655265173852-ad4a9b704490?auto=format&fit=crop&w=900&q=85" alt="Phòng ngủ căn hộ nhìn ra thành phố" />
+              <span class="badge">NỔI BẬT</span>
+              <button class="save" aria-label="Lưu tin"><svg><use href="#i-heart"/></svg></button>
+            </div>
+            <div class="card-body">
+              <h3>Bán căn hộ trung tâm, ban công rộng thoáng</h3>
+              <div class="details"><strong>4,2 tỷ</strong><span>76 m² · 2 PN</span></div>
+              <p><svg><use href="#i-pin"/></svg> Cầu Giấy, Hà Nội</p>
+              <div class="card-footer"><span>Đăng hôm nay</span><span class="avatar">NV</span></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="image-wrap">
+              <img src="https://images.unsplash.com/photo-1586320416601-217f2be29f67?auto=format&fit=crop&w=900&q=85" alt="Nhà phố hiện đại màu trắng" />
+              <span class="badge">NỔI BẬT</span>
+              <button class="save" aria-label="Lưu tin"><svg><use href="#i-heart"/></svg></button>
+            </div>
+            <div class="card-body">
+              <h3>Nhà phố hiện đại trong khu dân cư yên tĩnh</h3>
+              <div class="details"><strong>12,5 tỷ</strong><span>120 m² · 4 PN</span></div>
+              <p><svg><use href="#i-pin"/></svg> Hải Châu, Đà Nẵng</p>
+              <div class="card-footer"><span>Đăng hôm nay</span><span class="avatar">NV</span></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="image-wrap">
+              <img src="https://images.unsplash.com/photo-1655265173703-84c855c4d870?auto=format&fit=crop&w=900&q=85" alt="Phòng ăn căn hộ hiện đại" />
+              <span class="badge">NỔI BẬT</span>
+              <button class="save" aria-label="Lưu tin"><svg><use href="#i-heart"/></svg></button>
+            </div>
+            <div class="card-body">
+              <h3>Căn hộ thiết kế tinh tế, đầy đủ tiện nghi</h3>
+              <div class="details"><strong>3,9 tỷ</strong><span>68 m² · 2 PN</span></div>
+              <p><svg><use href="#i-pin"/></svg> Nam Từ Liêm, Hà Nội</p>
+              <div class="card-footer"><span>Đăng hôm nay</span><span class="avatar">NV</span></div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="categories" id="projects">
+        <div class="section">
+          <p class="kicker">LỰA CHỌN PHỔ BIẾN</p>
+          <h2>Tìm theo nhu cầu của bạn</h2>
+          <div class="category-grid">
+            <a href="#listings" class="category c1"><span><strong>Căn hộ chung cư</strong><small>12.480 bất động sản</small></span><svg><use href="#i-next"/></svg></a>
+            <a href="#listings" class="category c2"><span><strong>Nhà riêng</strong><small>8.250 bất động sản</small></span><svg><use href="#i-next"/></svg></a>
+            <a href="#listings" class="category c3"><span><strong>Biệt thự, liền kề</strong><small>3.120 bất động sản</small></span><svg><use href="#i-next"/></svg></a>
+            <a href="#listings" class="category c4"><span><strong>Đất nền</strong><small>9.840 bất động sản</small></span><svg><use href="#i-next"/></svg></a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container footer-grid">
+        <div class="footer-intro">
+          <a class="logo" href="/html/homepage.html">
+            <span class="logo-icon"><svg><use href="#i-home"></use></svg></span>
+            <span><strong>NHÀ VIỆT</strong><small>NƠI AN CƯ LẠC NGHIỆP</small></span>
+          </a>
+          <p>Nền tảng thông tin bất động sản đáng tin cậy, kết nối nhu cầu mua bán và cho thuê nhà đất trên toàn quốc.</p>
+        </div>
+        <div>
+          <h4>Bất động sản</h4>
+          <a href="/html/page2.html">Nhà đất bán</a>
+          <a href="/html/page3.html">Nhà đất cho thuê</a>
+          <a href="/html/page4.html">Dự án mới</a>
+        </div>
+        <div>
+          <h4>Thông tin</h4>
+          <a href="/html/page5.html">Tin tức</a>
+          <a href="#">Wiki BĐS</a>
+          <a href="#">Phân tích thị trường</a>
+        </div>
+        <div>
+          <h4>Hỗ trợ</h4>
+          <a href="#">Trung tâm trợ giúp</a>
+          <a href="#">Quy định đăng tin</a>
+          <a href="#">Liên hệ</a>
+        </div>
+      </div>
+      <div class="copyright">© 2025 Nhà Việt. Giao diện minh họa nền tảng bất động sản.</div>
+    </footer>
+  </body>
+</html>
