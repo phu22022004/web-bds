@@ -1,0 +1,77 @@
+/* base.css — nạp trước CSS của từng trang.
+   GĐ1: chỉ chứa phần dùng chung mới (animation reveal, focus, skip link, trang lỗi) để KHÔNG đổi giao diện cũ.
+   GĐ1b sẽ bổ sung toàn bộ design token (màu, cỡ chữ, breakpoint) vào đây. */
+
+/* ---------- Animation khi cuộn (Quy tắc 2) — chỉ animate opacity + transform ---------- */
+:root {
+  --reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --reveal-duration: 550ms;
+}
+
+/* Chỉ ẩn khi JS đã chạy (class "js" trên <html>). Tắt JS thì nội dung vẫn hiện. */
+.js [data-reveal]:not(.is-done),
+.js [data-reveal-stagger]:not(.is-done) > * {
+  opacity: 0;
+  transition: opacity var(--reveal-duration) var(--reveal-ease),
+    transform var(--reveal-duration) var(--reveal-ease);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.js [data-reveal="fade-up"]:not(.is-done),
+.js [data-reveal-stagger]:not(.is-done) > * { transform: translateY(24px); }
+.js [data-reveal="zoom-in"]:not(.is-done) { transform: scale(0.96); }
+.js [data-reveal="slide-left"]:not(.is-done) { transform: translateX(-24px); }
+.js [data-reveal="slide-right"]:not(.is-done) { transform: translateX(24px); }
+
+/* Trạng thái đã hiện */
+.js [data-reveal].is-revealed:not(.is-done),
+.js [data-reveal-stagger].is-revealed:not(.is-done) > * {
+  opacity: 1;
+  transform: none;
+}
+
+/* Hero / đầu màn hình: nhanh hơn, tối đa 400ms để không ảnh hưởng LCP */
+[data-reveal-now] { --reveal-duration: 400ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal],
+  .js [data-reveal-stagger] > * {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---------- Trợ năng ---------- */
+:focus-visible { outline: 2px solid #c8161d; outline-offset: 2px; }
+
+.skip-link {
+  position: absolute; left: 12px; top: -48px; z-index: 200;
+  padding: 10px 16px; border-radius: 8px; background: #fff; color: #c8161d;
+  font-weight: 600; font-size: 14px; text-decoration: none;
+  box-shadow: 0 6px 18px rgba(16, 24, 40, 0.2);
+}
+.skip-link:not(:focus) { box-shadow: none; }
+.skip-link:focus { top: 12px; }
+
+/* Link chưa có trang ("Sắp ra mắt") */
+a[aria-disabled="true"] { cursor: not-allowed; opacity: 0.6; }
+
+/* ---------- Trang lỗi 404 / 500 ---------- */
+.not-found {
+  width: min(560px, calc(100% - 40px)); margin: 0 auto; padding: 80px 0 96px; text-align: center;
+  font-family: "Be Vietnam Pro", Arial, sans-serif; color: #242424;
+}
+.not-found-code { margin: 0; font-size: 72px; font-weight: 800; line-height: 1; color: #c8161d; }
+.not-found h1 { margin: 12px 0 8px; font-size: 28px; font-weight: 700; color: #101828; }
+.not-found-text { margin: 0 0 24px; font-size: 14px; line-height: 1.5; color: #667085; }
+.not-found-search { display: flex; gap: 8px; margin-bottom: 16px; }
+.not-found-search input {
+  flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; font-size: 16px;
+  border: 1px solid #d0d5dd; border-radius: 8px;
+}
+.not-found-search button {
+  min-height: 48px; padding: 0 20px; border: 0; border-radius: 8px;
+  background: #c8161d; color: #fff; font-weight: 600; font-size: 14px; cursor: pointer;
+}
+.not-found-search button:hover { background: #a90e14; }
+.not-found-home { display: inline-block; padding: 12px 8px; font-size: 14px; font-weight: 600; color: #c8161d; }

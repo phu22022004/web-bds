@@ -1,0 +1,19 @@
+//- Card tin đăng. item: { title, price, priceUnit, area, bedrooms, address, image, alt, featured, postedLabel, sellerInitials }
+mixin listingCard(item)
+  article.card
+    .image-wrap
+      img(src=item.image alt=item.alt width="900" height="600" loading="lazy")
+      if item.featured
+        span.badge NỔI BẬT
+      button.save(type="button" aria-label="Lưu tin"): svg: use(href="#i-heart")
+    .card-body
+      h3= item.title
+      .details
+        strong= format.formatPrice(item.price, item.priceUnit)
+        span= format.formatArea(item.area) + (item.bedrooms ? " · " + item.bedrooms + " PN" : "")
+      p
+        svg: use(href="#i-pin")
+        |  #{item.address}
+      .card-footer
+        span= item.postedLabel
+        span.avatar= item.sellerInitials
