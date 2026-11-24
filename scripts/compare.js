@@ -11,6 +11,9 @@ const page = args.page || 'home';
 const stage = args.stage || 'gd1';
 const label = args.label || 'after';
 const dir = path.join(__dirname, '..', 'docs', 'screenshots');
+// --from=<stage>:<label> để so với ảnh khác thay vì baseline (ví dụ --from=gd1b:before)
+const [fromStage, fromLabel] = args.from ? args.from.split(':') : ['baseline', null];
+const fromFile = (page, vp) => path.join(dir, fromStage, fromLabel ? `${page}-${vp}-${fromLabel}.png` : `${page}-${vp}.png`);
 
 function pad(png, w, h) {
   const out = new PNG({ width: w, height: h });
@@ -20,7 +23,7 @@ function pad(png, w, h) {
 }
 
 for (const vp of ['desktop', 'mobile']) {
-  const a = PNG.sync.read(fs.readFileSync(path.join(dir, 'baseline', `${page}-${vp}.png`)));
+  const a = PNG.sync.read(fs.readFileSync(fromFile(page, vp)));
   const b = PNG.sync.read(fs.readFileSync(path.join(dir, stage, `${page}-${vp}-${label}.png`)));
   const w = Math.max(a.width, b.width);
   const h = Math.max(a.height, b.height);

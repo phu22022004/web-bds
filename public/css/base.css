@@ -1,13 +1,96 @@
-/* base.css — nạp trước CSS của từng trang.
-   GĐ1: chỉ chứa phần dùng chung mới (animation reveal, focus, skip link, trang lỗi) để KHÔNG đổi giao diện cũ.
-   GĐ1b sẽ bổ sung toàn bộ design token (màu, cỡ chữ, breakpoint) vào đây. */
+/* base.css — NGUỒN DUY NHẤT của design token (CLAUDE.md mục 7A). Nạp TRƯỚC CSS của từng trang.
+   Quy ước: CSS viết mới dùng var(--...), không dùng mã hex trực tiếp.
+   Breakpoint chuẩn (CSS không dùng được biến trong @media, nên ghi chú ở đây):
+     ≤ 480px mobile nhỏ · ≤ 768px mobile + tablet dọc · ≤ 1024px tablet · > 1024px desktop */
 
-/* ---------- Animation khi cuộn (Quy tắc 2) — chỉ animate opacity + transform ---------- */
 :root {
+  /* ----- Font ----- */
+  --font-body: "Be Vietnam Pro", Arial, sans-serif;
+  --font-display: "Be Vietnam Pro", Arial, sans-serif; /* hero, tiêu đề lớn (trước đây trang chủ dùng Playfair Display) */
+
+  /* ----- Màu thương hiệu ----- */
+  --color-primary: #c8161d;
+  --color-primary-dark: #a90e14;
+  --color-primary-soft: #fff2f2;
+
+  /* ----- Chữ ----- */
+  --color-heading: #101828;
+  --color-ink: #242424;
+  --color-text: #344054;
+  --color-muted: #667085;
+  --color-subtle: #98a2b3;
+
+  /* ----- Viền, nền ----- */
+  --color-line: #e4e7ec;
+  --color-line-strong: #d0d5dd;
+  --color-soft: #f2f4f7;
+  --color-page: #f6f6f4;
+  --color-surface: #ffffff;
+
+  /* ----- Trạng thái (badge dùng nền -soft + chữ đậm) ----- */
+  --color-success: #027a48;
+  --color-success-soft: #ecfdf3;
+  --color-warning: #b54708;
+  --color-warning-soft: #fffaeb;
+  --color-info: #175cd3;
+  --color-info-soft: #eff8ff;
+  --color-danger: #b42318;
+  --color-danger-soft: #fef3f2;
+  --color-neutral: #475467;
+  --color-neutral-soft: #f2f4f7;
+
+  /* ----- Bo góc ----- */
+  --radius-sm: 4px;   /* input, badge nhỏ */
+  --radius-md: 8px;   /* card, nút */
+  --radius-lg: 12px;  /* panel, modal */
+  --radius-pill: 999px;
+
+  /* ----- Đổ bóng ----- */
+  --shadow-card: 0 2px 8px rgba(16, 24, 40, 0.08);
+  --shadow-panel: 0 20px 48px -12px rgba(16, 24, 40, 0.12), 0 1px 3px rgba(16, 24, 40, 0.05);
+  --shadow-fab: 0 6px 18px rgba(200, 22, 29, 0.35);
+
+  /* ----- Khoảng cách ----- */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px; --space-7: 48px;
+
+  /* ----- Alias cho tên biến cũ (để CSS cũ không vỡ) ----- */
+  --red: var(--color-primary);
+  --red-dark: var(--color-primary-dark);
+  --ink: var(--color-ink);
+  --muted: var(--color-muted);
+  --line: var(--color-line);
+  --border: var(--color-line);
+  --soft: var(--color-soft);
+  --surface: var(--color-surface);
+  --page: var(--color-page);
+
+  /* ----- Animation reveal (Quy tắc 2) ----- */
   --reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --reveal-duration: 550ms;
 }
 
+/* ---------- Reset và kiểu chữ cơ bản ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-width: 320px;
+  font-family: var(--font-body);
+  color: var(--color-ink);
+  font-synthesis: none;
+}
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; }
+
+/* iOS Safari tự zoom khi chạm vào ô nhập có chữ < 16px: ép 16px trên mobile (Quy tắc 3) */
+@media (max-width: 768px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea { font-size: 16px !important; } /* !important có chủ đích: CSS trang đặt cỡ chữ riêng cho select/input */
+}
+
+/* ---------- Animation khi cuộn (Quy tắc 2) — chỉ animate opacity + transform ---------- */
 /* Chỉ ẩn khi JS đã chạy (class "js" trên <html>). Tắt JS thì nội dung vẫn hiện. */
 .js [data-reveal]:not(.is-done),
 .js [data-reveal-stagger]:not(.is-done) > * {
@@ -42,11 +125,11 @@
 }
 
 /* ---------- Trợ năng ---------- */
-:focus-visible { outline: 2px solid #c8161d; outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 
 .skip-link {
   position: absolute; left: 12px; top: -48px; z-index: 200;
-  padding: 10px 16px; border-radius: 8px; background: #fff; color: #c8161d;
+  padding: 10px 16px; border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-primary);
   font-weight: 600; font-size: 14px; text-decoration: none;
   box-shadow: 0 6px 18px rgba(16, 24, 40, 0.2);
 }
@@ -56,25 +139,25 @@
 /* Link chưa có trang ("Sắp ra mắt") */
 a[aria-disabled="true"] { cursor: not-allowed; opacity: 0.75; }
 
+/* Nút đăng nhập mạng xã hội chưa hỗ trợ (ngoài phạm vi) */
+.btn-social:disabled { opacity: 0.6; cursor: not-allowed; }
+
 /* ---------- Trang lỗi 404 / 500 ---------- */
 .not-found {
   width: min(560px, calc(100% - 40px)); margin: 0 auto; padding: 80px 0 96px; text-align: center;
-  font-family: "Be Vietnam Pro", Arial, sans-serif; color: #242424;
+  font-family: var(--font-body); color: var(--color-ink);
 }
-.not-found-code { margin: 0; font-size: 72px; font-weight: 800; line-height: 1; color: #c8161d; }
-.not-found h1 { margin: 12px 0 8px; font-size: 28px; font-weight: 700; color: #101828; }
-.not-found-text { margin: 0 0 24px; font-size: 14px; line-height: 1.5; color: #667085; }
+.not-found-code { margin: 0; font-size: 72px; font-weight: 800; line-height: 1; color: var(--color-primary); }
+.not-found h1 { margin: 12px 0 8px; font-size: 28px; font-weight: 700; color: var(--color-heading); }
+.not-found-text { margin: 0 0 24px; font-size: 15px; line-height: 1.5; color: var(--color-muted); }
 .not-found-search { display: flex; gap: 8px; margin-bottom: 16px; }
 .not-found-search input {
   flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; font-size: 16px;
-  border: 1px solid #d0d5dd; border-radius: 8px;
+  border: 1px solid var(--color-line-strong); border-radius: var(--radius-md);
 }
 .not-found-search button {
-  min-height: 48px; padding: 0 20px; border: 0; border-radius: 8px;
-  background: #c8161d; color: #fff; font-weight: 600; font-size: 14px; cursor: pointer;
+  min-height: 48px; padding: 0 20px; border: 0; border-radius: var(--radius-md);
+  background: var(--color-primary); color: var(--color-surface); font-weight: 600; font-size: 15px; cursor: pointer;
 }
-.not-found-search button:hover { background: #a90e14; }
-.not-found-home { display: inline-block; padding: 12px 8px; font-size: 14px; font-weight: 600; color: #c8161d; }
-
-/* Nút đăng nhập mạng xã hội chưa hỗ trợ (ngoài phạm vi) */
-.btn-social:disabled { opacity: 0.6; cursor: not-allowed; }
+.not-found-search button:hover { background: var(--color-primary-dark); }
+.not-found-home { display: inline-block; padding: 12px 8px; font-size: 15px; font-weight: 600; color: var(--color-primary); }
