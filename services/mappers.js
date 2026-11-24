@@ -20,6 +20,7 @@ function bedLabel(l) {
 function toListingCard(l) {
   const photos = (l.images || []).length;
   return {
+    id: String(l._id),
     title: l.title,
     url: `${BASE[l.purpose]}/${l.slug}`,
     price: l.price,

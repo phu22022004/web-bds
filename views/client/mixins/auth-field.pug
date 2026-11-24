@@ -1,0 +1,12 @@
+//- Một ô nhập trong form tài khoản: nhãn + icon + ô nhập + thông báo lỗi (server hoặc JS điền).
+//- opts: id, name, label, icon, type, placeholder, autocomplete, value, error, rule (tên luật kiểm tra ở /js/auth.js)
+mixin authField(opts)
+  .form-group
+    label(for=opts.id)= opts.label
+    .input-wrap
+      svg.input-icon: use(href="#" + opts.icon)
+      input(id=opts.id name=opts.name type=opts.type || "text" value=opts.type === "password" ? null : opts.value placeholder=opts.placeholder autocomplete=opts.autocomplete data-rule=opts.rule aria-invalid=opts.error ? "true" : "false" aria-describedby=opts.id + "-error" maxlength=opts.type === "password" ? "72" : "120")
+      if opts.type === "password"
+        button.toggle-password(type="button" aria-label="Hiện/ẩn mật khẩu" data-toggle-password=opts.id)
+          svg: use(href="#i-eye")
+    small.field-error(id=opts.id + "-error" role="alert")= opts.error

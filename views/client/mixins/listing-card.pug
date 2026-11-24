@@ -6,7 +6,8 @@ mixin listingCard(item)
         img(src=item.image srcset=format.imgSrcset(item.image, [480, 960]) sizes="(max-width: 768px) 84vw, 280px" alt=item.alt width="900" height="600" loading="lazy")
       if item.featured
         span.badge NỔI BẬT
-      button.save(type="button" aria-label="Lưu tin"): svg: use(href="#i-heart")
+      - const saved = savedIds.has(item.id)
+      button.save(type="button" class=saved ? "saved" : null data-save-id=item.id aria-pressed=String(saved) aria-label=saved ? "Bỏ lưu tin" : "Lưu tin"): svg: use(href="#i-heart")
     .card-body
       h3: a(href=item.url)= item.title
       .details

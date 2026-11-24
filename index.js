@@ -1,15 +1,26 @@
-// Điểm khởi động của app: cấu hình view engine, static, routes, 404 và xử lý lỗi.
+// Điểm khởi động của app: cấu hình bảo mật, session, view engine, static, routes, 404 và xử lý lỗi.
 require('dotenv').config();
 const path = require('path');
 const express = require('express');
+const helmet = require('helmet');
+const cookieParser = require('cookie-parser');
+const methodOverride = require('method-override');
+const flash = require('connect-flash');
 
 const clientRoutes = require('./routes/client/index.route');
 const commonMiddleware = require('./middlewares/client/common.middleware');
+const csrf = require('./middlewares/client/csrf.middleware');
+const { loadUser } = require('./middlewares/client/auth.middleware');
+const sessionConfig = require('./config/session');
 const format = require('./helper/format');
 const database = require('./config/database');
 
 const app = express();
 const port = process.env.PORT || 3000;
+const isProd = process.env.NODE_ENV === 'production';
+
+// Chạy sau proxy (Render, Nginx...) thì cần tin header X-Forwarded-* để cookie secure và giới hạn tần suất theo IP thật
+if (isProd) app.set('trust proxy', 1);
 
 // Pug là view engine duy nhất (không dùng .html)
 app.set('views', path.join(__dirname, 'views'));
@@ -20,10 +31,42 @@ app.locals.format = format;
 // buildUrl(basePath, params, override): dựng URL giữ nguyên bộ lọc, dùng cho phân trang và link lọc
 app.locals.buildUrl = require('./helper/pagination').buildUrl;
 
-// File tĩnh (css, js, ảnh, favicon) nằm trong public/
+// Header bảo mật (helmet) + CSP: chỉ cho phép script của chính site; ảnh từ Unsplash/Cloudinary; font Google
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'"],
+        styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+        fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+        imgSrc: ["'self'", 'data:', 'https://images.unsplash.com', 'https://res.cloudinary.com'],
+        connectSrc: ["'self'"],
+        objectSrc: ["'none'"],
+        baseUri: ["'self'"],
+        formAction: ["'self'"],
+        frameAncestors: ["'self'"],
+        upgradeInsecureRequests: isProd ? [] : null, // local chạy http nên không ép https
+      },
+    },
+    strictTransportSecurity: isProd,
+    crossOriginEmbedderPolicy: false,
+  })
+);
+
+// File tĩnh (css, js, ảnh, favicon) nằm trong public/ — đặt TRƯỚC session để tải file tĩnh không tạo session
 app.use(express.static(path.join(__dirname, 'public')));
 
+app.use(cookieParser());
+app.use(express.urlencoded({ extended: false, limit: '20kb' }));
+app.use(express.json({ limit: '20kb' }));
+app.use(methodOverride('_method')); // form HTML chỉ có GET/POST: ?_method=PATCH|DELETE để dùng các method khác
+
+app.use(sessionConfig());
+app.use(flash());
+app.use(loadUser);
 app.use(commonMiddleware);
+app.use(csrf); // sau commonMiddleware để trang lỗi 403 vẫn có menu
 app.use('/', clientRoutes);
 
 // 404: không có route nào khớp

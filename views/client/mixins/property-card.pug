@@ -36,5 +36,6 @@ mixin propertyCard(item, unit)
         span
           svg: use(href="#i-clock")
           | #{item.posted}
-        button(type="button" aria-label="Lưu tin")
+        - const saved = savedIds.has(item.id)
+        button(type="button" class=saved ? "saved" : null data-save-id=item.id aria-pressed=String(saved) aria-label=saved ? "Bỏ lưu tin" : "Lưu tin")
           svg: use(href="#i-heart")

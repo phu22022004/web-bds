@@ -4,7 +4,7 @@ const home = require('../../controllers/client/home.controller');
 const listing = require('../../controllers/client/listing.controller');
 const project = require('../../controllers/client/project.controller');
 const news = require('../../controllers/client/news.controller');
-const user = require('../../controllers/client/user.controller');
+const userRoute = require('./user.route');
 
 const router = express.Router();
 
@@ -24,7 +24,6 @@ router.get('/du-an/:slug', project.detail);
 router.get('/tin-tuc', news.index);
 router.get('/tin-tuc/:slug', news.detail);
 
-router.get('/user/login', user.login);
-router.get('/user/register', user.register);
+router.use('/user', userRoute);
 
 module.exports = router;

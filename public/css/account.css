@@ -1,0 +1,64 @@
+/* account.css — thành phần liên quan tài khoản dùng trên mọi trang: thông báo flash, menu người dùng ở header, nút lưu tin. Chỉ dùng token. */
+
+/* ---------- Thông báo flash (tự ẩn sau 4 giây) ---------- */
+.flash-stack {
+  position: fixed; top: 92px; right: 20px; z-index: 90; display: grid; gap: var(--space-2);
+  width: min(420px, calc(100% - 32px));
+}
+.flash {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3);
+  padding: 12px 8px 12px var(--space-4); border-radius: var(--radius-md); border: 1px solid;
+  box-shadow: var(--shadow-panel); font-size: 15px; line-height: 1.5; font-weight: 500;
+  transition: opacity 0.3s, transform 0.3s;
+}
+.flash.success { background: var(--color-success-soft); border-color: var(--color-success); color: var(--color-success); }
+.flash.error { background: var(--color-danger-soft); border-color: var(--color-danger); color: var(--color-danger); }
+.flash.hide { opacity: 0; transform: translateY(-8px); }
+.flash-close {
+  flex: none; width: 36px; height: 36px; border: 0; border-radius: var(--radius-sm); background: transparent;
+  color: inherit; font-size: 22px; line-height: 1; cursor: pointer;
+}
+.flash-close:hover { background: rgba(16, 24, 40, 0.08); }
+
+/* ---------- Menu người dùng ở header ---------- */
+.user-menu { position: relative; }
+.user-menu summary {
+  display: flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 4px 10px 4px 4px;
+  border-radius: var(--radius-pill); cursor: pointer; list-style: none; font-size: 15px; font-weight: 600; color: var(--color-text);
+}
+.user-menu summary::-webkit-details-marker { display: none; }
+.user-menu summary:hover { background: var(--color-soft); }
+.user-avatar {
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+  background: var(--color-primary-soft); color: var(--color-primary); font-size: 14px; font-weight: 700;
+}
+.user-name { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.user-dropdown {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 100; min-width: 230px; padding: var(--space-2);
+  border: 1px solid var(--color-line); border-radius: var(--radius-md); background: var(--color-surface); box-shadow: var(--shadow-panel);
+}
+.user-dropdown small { display: block; padding: 8px 12px; font-size: 13px; color: var(--color-muted); border-bottom: 1px solid var(--color-line); overflow: hidden; text-overflow: ellipsis; }
+.user-dropdown a, .user-dropdown button {
+  display: flex; align-items: center; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--radius-sm);
+  background: transparent; font: inherit; font-size: 15px; font-weight: 500; color: var(--color-text); text-align: left; cursor: pointer;
+}
+.user-dropdown a:hover, .user-dropdown button:hover { background: var(--color-soft); color: var(--color-primary); }
+.logout-form { margin: 0; }
+
+/* Menu mobile khi đã đăng nhập */
+.mobile-user { display: block; padding: 12px 4px; font-size: 15px; font-weight: 700; color: var(--color-heading); border-bottom: 1px solid var(--color-soft); }
+.mobile-logout {
+  width: 100%; min-height: 48px; padding: 14px 4px; border: 0; background: transparent; text-align: left;
+  font: inherit; font-size: 16px; font-weight: 600; color: var(--color-primary); cursor: pointer;
+}
+
+/* ---------- Nút lưu tin (trái tim) ---------- */
+.card-footer button[data-save-id] { cursor: pointer; }
+.card-footer button.saved svg, .save.saved svg { fill: var(--color-primary); stroke: var(--color-primary); }
+.card-footer button.saved { border-color: var(--color-primary); }
+button[data-save-id][disabled] { opacity: 0.6; cursor: wait; }
+
+@media (max-width: 768px) {
+  /* Mobile: đặt thông báo ở cuối màn hình để không che menu và nút ở đầu trang */
+  .flash-stack { top: auto; bottom: 16px; right: 16px; left: 16px; width: auto; }
+}
