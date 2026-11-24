@@ -54,7 +54,7 @@
 .skip-link:focus { top: 12px; }
 
 /* Link chưa có trang ("Sắp ra mắt") */
-a[aria-disabled="true"] { cursor: not-allowed; opacity: 0.6; }
+a[aria-disabled="true"] { cursor: not-allowed; opacity: 0.75; }
 
 /* ---------- Trang lỗi 404 / 500 ---------- */
 .not-found {
@@ -75,3 +75,6 @@ a[aria-disabled="true"] { cursor: not-allowed; opacity: 0.6; }
 }
 .not-found-search button:hover { background: #a90e14; }
 .not-found-home { display: inline-block; padding: 12px 8px; font-size: 14px; font-weight: 600; color: #c8161d; }
+
+/* Nút đăng nhập mạng xã hội chưa hỗ trợ (ngoài phạm vi) */
+.btn-social:disabled { opacity: 0.6; cursor: not-allowed; }

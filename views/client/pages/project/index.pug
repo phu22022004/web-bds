@@ -1,0 +1,124 @@
+extends ../../layouts/default
+include ../../mixins/section
+
+block styles
+  link(rel="stylesheet" href="/css/page4.css")
+
+//- Bản gốc bọc cả trang trong div.site-shell
+block shellOpen
+  != '<div class="site-shell">'
+block shellClose
+  != '</div>'
+
+block content
+  //- Nhãn trạng thái dự án: [chữ hiển thị, class thêm]
+  - const STATUS = { selling: ['Đang mở bán', ''], upcoming: ['Sắp mở bán', 'upcoming'], handed_over: ['Đã bàn giao', 'handed-over'] }
+  main#main
+    +section({ class: "search-hero", now: true, reveal: "fade" })
+      .container
+        form.search-panel(action="/du-an" method="get")
+          .search-tabs
+            button(type="button" data-href="/nha-dat-ban") Nhà đất bán
+            button(type="button" data-href="/nha-dat-cho-thue") Nhà đất cho thuê
+            button.selected(type="button") Dự án
+          .search-row
+            label.keyword-field
+              svg(width="21" height="21" viewBox="0 0 24 24"): circle(cx="11" cy="11" r="7")
+              input(type="search" name="keyword" placeholder="Tìm kiếm dự án theo tên, địa điểm..." aria-label="Từ khóa")
+            button.search-button(type="submit")
+              svg(width="19" height="19" viewBox="0 0 24 24")
+                circle(cx="11" cy="11" r="7")
+                path(d="m20 20-4-4")
+              | Tìm kiếm
+          .filter-row
+            label
+              span Khu vực
+              select(name="province")
+                option(value="") Toàn quốc
+                option(value="ha-noi") Hà Nội
+                option(value="ho-chi-minh") Hồ Chí Minh
+                option(value="da-nang") Đà Nẵng
+            label
+              span Loại hình
+              select(name="type")
+                option(value="") Tất cả loại hình
+                option(value="apartment") Căn hộ chung cư
+                option(value="urban") Khu đô thị mới
+                option(value="complex") Khu phức hợp
+            label
+              span Trạng thái
+              select(name="status")
+                option(value="") Tất cả trạng thái
+                option(value="selling") Đang mở bán
+                option(value="upcoming") Sắp mở bán
+                option(value="handed_over") Đã bàn giao
+            button.more-filter(type="reset")
+              svg(width="18" height="18" viewBox="0 0 24 24"): path(d="M4 6h16M7 12h10M10 18h4")
+              | Xóa bộ lọc
+
+    .container.content-wrap
+      .breadcrumb
+        span ⌂
+        a(href="/") Trang chủ
+        span ›
+        strong Dự án bất động sản
+      .page-grid
+        +section({ class: "project-column", id: "projects" })
+          .page-intro
+            h1 Dự án bất động sản
+            p Cập nhật mới nhất các dự án bất động sản nổi bật trên toàn quốc. Tìm kiếm thông tin quy hoạch, vị trí, tiện ích và tiến độ dự án.
+          .list-toolbar
+            div Hiện có #[strong #{format.formatNumber(total)}] dự án
+            label
+              span Sắp xếp:
+              select(name="sort")
+                option Mới nhất
+                option Tên A - Z
+          .project-list(data-reveal-stagger)
+            each p in projects
+              article.project-card
+                .project-image
+                  img(src=p.image alt="Dự án " + p.name width="900" height="620" loading="lazy")
+                  if p.tag
+                    span.project-tag= p.tag
+                  button.save-button(type="button" aria-label="Lưu dự án") ♡
+                .project-info
+                  .card-heading
+                    div
+                      span.project-type= p.type
+                      h2= p.name
+                    span.status(class=STATUS[p.status][1])= STATUS[p.status][0]
+                  .project-location
+                    span ⌖
+                    | #{p.address}
+                  p= p.description
+                  a(href="/du-an") Xem chi tiết
+                    span →
+          a.load-more(href="/du-an?page=2") Xem thêm dự án
+
+        aside.sidebar
+          +section({ tag: "div", class: "sidebar-block" })
+            .sidebar-title
+              h3 Dự án nổi bật
+              a(href="/du-an") Xem tất cả
+            each p in projects.slice(0, featuredCount)
+              a.featured-item(href="/du-an")
+                img(src=p.thumb alt="" width="300" height="220" loading="lazy")
+                div
+                  h4= p.name
+                  span= p.province
+          +section({ tag: "div", class: "sidebar-block area-block" })
+            h3 Dự án theo khu vực
+            each a in areas
+              a(href="/du-an?province=" + a.slug)
+                span= a.name
+                small #{format.formatNumber(a.count)} dự án
+                b ›
+          +section({ tag: "div", class: "ad-card" })
+            span CƠ HỘI ĐẦU TƯ
+            h3 Đón đầu xu hướng bất động sản 2025
+            p Khám phá các khu vực tiềm năng và dự án đáng chú ý.
+            a(href="/du-an") Khám phá ngay →
+
+block scripts
+  script(src="/js/search-tabs.js" defer)

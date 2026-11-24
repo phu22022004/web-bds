@@ -1,9 +1,19 @@
-// Gom route khu vực client. Các trang khác (listing, project, news, user) thêm ở các bước sau.
+// Gom route khu vực client.
 const express = require('express');
-const controller = require('../../controllers/client/home.controller');
+const home = require('../../controllers/client/home.controller');
+const listing = require('../../controllers/client/listing.controller');
+const project = require('../../controllers/client/project.controller');
+const news = require('../../controllers/client/news.controller');
+const user = require('../../controllers/client/user.controller');
 
 const router = express.Router();
 
-router.get('/', controller.index);
+router.get('/', home.index);
+router.get('/nha-dat-ban', listing.sale);
+router.get('/nha-dat-cho-thue', listing.rent);
+router.get('/du-an', project.index);
+router.get('/tin-tuc', news.index);
+router.get('/user/login', user.login);
+router.get('/user/register', user.register);
 
 module.exports = router;

@@ -2,12 +2,13 @@ extends ../../layouts/default
 include ../../mixins/section
 
 block content
-  +section({ class: "not-found", now: true })
-    p.not-found-code= status
-    h1= heading
-    p.not-found-text= message
-    form.not-found-search(action="/nha-dat-ban" method="get" role="search")
-      label.sr-only(for="nf-keyword") Từ khóa tìm kiếm
-      input#nf-keyword(type="search" name="keyword" placeholder="Tìm theo khu vực, dự án...")
-      button(type="submit") Tìm kiếm
-    a.not-found-home(href="/") Về trang chủ
+  main#main
+      +section({ class: "not-found", now: true })
+        p.not-found-code= status
+        h1= heading
+        p.not-found-text= message
+        form.not-found-search(action="/nha-dat-ban" method="get" role="search")
+          label.sr-only(for="nf-keyword") Từ khóa tìm kiếm
+          input#nf-keyword(type="search" name="keyword" placeholder="Tìm theo khu vực, dự án...")
+          button(type="submit") Tìm kiếm
+        a.not-found-home(href="/") Về trang chủ

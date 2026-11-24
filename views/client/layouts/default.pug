@@ -24,8 +24,11 @@ html(lang="vi")
   body
     a.skip-link(href="#main") Bỏ qua, đến nội dung chính
     include ../partials/svg-defs
+    //- Một số trang gốc bọc cả trang trong div (.site-shell, .page-shell): trang đó ghi đè 2 block này
+    block shellOpen
     include ../partials/header
-    main#main
-      block content
+    //- Mỗi trang tự khai báo thẻ <main id="main"> của mình (hero có thể nằm ngoài main)
+    block content
     include ../partials/footer
+    block shellClose
     block scripts

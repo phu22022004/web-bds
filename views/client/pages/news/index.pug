@@ -1,0 +1,94 @@
+extends ../../layouts/default
+include ../../mixins/section
+
+block styles
+  link(rel="stylesheet" href="/css/page5.css")
+
+//- Bản gốc bọc cả trang trong div.page-shell
+block shellOpen
+  != '<div class="page-shell">'
+block shellClose
+  != '</div>'
+
+block content
+  +section({ class: "utility-bar", id: "search", now: true, reveal: "fade", tag: "div" })
+    .container.utility-inner
+      .breadcrumb
+        a(href="/" aria-label="Trang chủ"): svg(viewBox="0 0 24 24"): path(d="m3 11 9-8 9 8M5 10v10h14V10M9 20v-6h6v6")
+        span ›
+        span Tin tức
+      form.compact-search(action="/tin-tuc" method="get")
+        input(type="search" name="keyword" placeholder="Tìm kiếm tin tức" aria-label="Tìm kiếm tin tức")
+        button(type="submit" aria-label="Tìm kiếm")
+          svg(viewBox="0 0 24 24")
+            circle(cx="11" cy="11" r="7")
+            path(d="m20 20-4-4")
+
+  main#main.container.main-content
+    +section({ tag: "div", class: "page-heading", now: true })
+      h1 Tin tức bất động sản mới nhất
+      p Thông tin mới, đầy đủ, hấp dẫn về thị trường bất động sản Việt Nam.
+
+    +section({ class: "highlights", label: "Tin nổi bật" })
+      a.lead-story.story-card(href="/tin-tuc")
+        img(src=lead.image alt=lead.alt width="1200" height="800")
+        .lead-overlay
+          span= lead.category
+          h2= lead.title
+          p= lead.meta
+      .side-highlights
+        each m in minis
+          a.mini-story(href="/tin-tuc")
+            img(src=m.image alt="" width="800" height="560" loading="lazy")
+            div
+              span= m.category
+              h3= m.title
+              p= m.meta
+
+    .content-grid
+      +section({ class: "article-feed" })
+        .section-title
+          h2 Tin tức mới nhất
+          span
+        div(data-reveal-stagger)
+          each a in articles
+            article.article-row
+              a.article-image(href="/tin-tuc" tabindex="-1" aria-hidden="true")
+                img(src=a.image alt="" width="800" height="560" loading="lazy")
+              .article-copy
+                p.eyebrow= a.category
+                h3: a(href="/tin-tuc")= a.title
+                p.meta= a.meta
+                p.description= a.description
+        a.load-more(href="/tin-tuc?page=2") Xem thêm
+
+      aside.sidebar
+        +section({ class: "popular-card" })
+          .section-title
+            h2 Bài viết được xem nhiều nhất
+            span
+          each p, i in popular
+            a.popular-item(href="/tin-tuc")
+              b= "0" + (i + 1)
+              div
+                h3= p.title
+                p= p.meta
+        +section({ class: "newsletter" })
+          span BẢN TIN BẤT ĐỘNG SẢN
+          h2 Đừng bỏ lỡ thông tin quan trọng
+          p Nhận bản tin thị trường chọn lọc mỗi tuần.
+          form
+            input(type="email" name="email" placeholder="Email của bạn" aria-label="Email của bạn" required)
+            button(type="submit") Đăng ký
+
+    +section({ class: "location-section" })
+      .section-title
+        h2 Thị trường BĐS tại các tỉnh / thành sôi động nhất
+        span
+      .location-grid(data-reveal-stagger)
+        each l in locations
+          a(href="/nha-dat-ban?province=" + l.slug)
+            img(src=l.image alt="" width="600" height="400" loading="lazy")
+            span Bất động sản
+              br
+              b= l.name

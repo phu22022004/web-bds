@@ -1,0 +1,92 @@
+extends ../../layouts/default
+include ../../mixins/section
+include ../../mixins/property-card
+
+//- Dùng chung cho /nha-dat-ban (purpose=sale) và /nha-dat-cho-thue (purpose=rent).
+//- Khác biệt (chữ, lựa chọn lọc, ảnh hero, kiểu tab) nằm trong dữ liệu từ listing.service.js.
+
+block styles
+  link(rel="stylesheet" href=css)
+
+block content
+  //- Hero nằm ngoài <main> giống bản gốc
+  +section({ class: "hero " + heroClass, now: true, reveal: "fade" })
+    .hero-overlay
+    .container.hero-content
+      p= hero.eyebrow
+      h1= hero.title
+      span= hero.sub
+
+  main#main.container.page-main
+    +section({ tag: "form", class: "search-panel", now: true })(action=searchAction method="get")
+      .search-tabs
+        if purpose === "sale"
+          button.active(type="button") Nhà đất bán
+          button(type="button" data-href="/nha-dat-cho-thue") Nhà đất cho thuê
+        else
+          a(href="/nha-dat-ban") Nhà đất bán
+          a.active(href="/nha-dat-cho-thue") Nhà đất cho thuê
+      .search-row
+        label.keyword-field
+          svg: use(href="#i-search")
+          input(type="search" name="keyword" placeholder=keywordPlaceholder aria-label="Từ khóa")
+        select(name="propertyType" aria-label=typeLabel)
+          each t, i in types
+            option(value=(i === 0 ? "" : t))= t
+        button.search-button(type="submit")
+          svg: use(href="#i-search")
+          | Tìm kiếm
+      .filter-row
+        each f in filters
+          select(name=f.name aria-label=f.label)
+            each o, i in f.options
+              option(value=(i === 0 ? "" : o))= o
+        button.more-filter(type="button")
+          svg: use(href="#i-filter")
+          | Lọc thêm
+
+    .breadcrumb
+      a(href="/") Trang chủ
+      span ›
+      span= breadcrumbLabel
+
+    .content-grid#listings
+      +section({ class: "listing-section" })
+        .listing-heading
+          div
+            h2= heading
+            p Hiện có #[strong #{format.formatNumber(total)}] #{totalSuffix}
+          select(name="sort" aria-label="Sắp xếp")
+            each s in sortOptions
+              option= s
+        .property-list(data-reveal-stagger)
+          each item in listings
+            +propertyCard(item, priceUnit)
+        a.load-more(href=loadMoreHref)= loadMoreText
+
+      aside.sidebar
+        +section({ class: "side-card" })
+          h3= regionTitle
+          .city-list
+            each r in regions
+              a(href=regionBase + "?province=" + r.slug)
+                strong= r.name
+                span #{format.formatNumber(r.count)} tin
+        +section({ class: "side-card" })
+          h3= newsTitle
+          .news-list
+            each n, i in news
+              a(href="/tin-tuc")
+                b= (i + 1 < 10 ? "0" : "") + (i + 1)
+                span= n
+          a.view-all(href="/tin-tuc")= newsLinkText
+        +section({ class: "seller-card" })
+          small= seller.small
+          h3= seller.title
+          p= seller.text
+          a(href="/nguoi-ban/dang-tin")
+            svg: use(href="#i-plus")
+            | #{seller.button}
+
+block scripts
+  script(src="/js/search-tabs.js" defer)

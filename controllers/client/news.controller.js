@@ -1,0 +1,11 @@
+const newsService = require('../../services/news.service');
+
+// [GET] /tin-tuc
+module.exports.index = async (req, res) => {
+  const data = await newsService.getNewsPage();
+  res.render('client/pages/news/index', {
+    pageTitle: 'Tin tức bất động sản mới nhất | Nhà Việt',
+    metaDescription: 'Tin tức bất động sản Việt Nam mới nhất',
+    ...data,
+  });
+};

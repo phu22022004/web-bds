@@ -6,69 +6,70 @@ block styles
   link(rel="stylesheet" href="/css/homepage.css")
 
 block content
-  //- Hero + search panel: animate ngay khi tải trang (now)
-  +section({ class: "hero", now: true, reveal: "fade" })
-    .hero-overlay
-    .hero-content
-      p.eyebrow NƠI AN CƯ, VỮNG TƯƠNG LAI
-      h1 Tìm ngôi nhà dành riêng cho bạn
-      p.hero-sub Hàng ngàn bất động sản được cập nhật mỗi ngày trên khắp Việt Nam
+  main#main
+    //- Hero + search panel: animate ngay khi tải trang (now)
+    +section({ class: "hero", now: true, reveal: "fade" })
+      .hero-overlay
+      .hero-content
+        p.eyebrow NƠI AN CƯ, VỮNG TƯƠNG LAI
+        h1 Tìm ngôi nhà dành riêng cho bạn
+        p.hero-sub Hàng ngàn bất động sản được cập nhật mỗi ngày trên khắp Việt Nam
 
-      form.search-panel(action="#listings")
-        .tabs
-          input#sale(checked name="purpose" type="radio" value="sale")
-          label(for="sale") Nhà đất bán
-          input#rent(name="purpose" type="radio" value="rent")
-          label(for="rent") Nhà đất cho thuê
-          input#project(name="purpose" type="radio" value="project")
-          label(for="project") Dự án
-        .search-row
-          label.select-field
-            span.sr-only Loại nhà đất
-            select(name="propertyType")
-              option(value="") Loại nhà đất
-              option(value="apartment") Căn hộ chung cư
-              option(value="house") Nhà riêng
-              option(value="land") Đất nền
-          label.search-input
-            svg: use(href="#i-search")
-            input(type="search" name="keyword" placeholder="Tìm theo khu vực, dự án...")
-          label.select-field.location-field
-            svg: use(href="#i-pin")
-            span.sr-only Khu vực
-            select(name="province")
-              option(value="") Toàn quốc
-              option(value="ha-noi") Hà Nội
-              option(value="ho-chi-minh") TP. Hồ Chí Minh
-              option(value="da-nang") Đà Nẵng
-          button.search-button(type="submit") Tìm kiếm
+        form.search-panel(action="#listings")
+          .tabs
+            input#sale(checked name="purpose" type="radio" value="sale")
+            label(for="sale") Nhà đất bán
+            input#rent(name="purpose" type="radio" value="rent")
+            label(for="rent") Nhà đất cho thuê
+            input#project(name="purpose" type="radio" value="project")
+            label(for="project") Dự án
+          .search-row
+            label.select-field
+              span.sr-only Loại nhà đất
+              select(name="propertyType")
+                option(value="") Loại nhà đất
+                option(value="apartment") Căn hộ chung cư
+                option(value="house") Nhà riêng
+                option(value="land") Đất nền
+            label.search-input
+              svg: use(href="#i-search")
+              input(type="search" name="keyword" placeholder="Tìm theo khu vực, dự án...")
+            label.select-field.location-field
+              svg: use(href="#i-pin")
+              span.sr-only Khu vực
+              select(name="province")
+                option(value="") Toàn quốc
+                option(value="ha-noi") Hà Nội
+                option(value="ho-chi-minh") TP. Hồ Chí Minh
+                option(value="da-nang") Đà Nẵng
+            button.search-button(type="submit") Tìm kiếm
 
-  +section({ class: "quick-stats", label: "Thống kê" })
-    each stat in stats
-      div
-        strong= stat.value
-        span= stat.label
+    +section({ class: "quick-stats", label: "Thống kê" })
+      each stat in stats
+        div
+          strong= stat.value
+          span= stat.label
 
-  +section({ class: "section", id: "listings" })
-    .section-heading
-      div
-        p.kicker KHÁM PHÁ NGAY
-        h2 Bất động sản dành cho bạn
-      a(href="#listings")
-        | Xem tất cả
-        svg: use(href="#i-next")
-    .listing-grid(data-reveal-stagger)
-      each item in listings
-        +listingCard(item)
+    +section({ class: "section", id: "listings" })
+      .section-heading
+        div
+          p.kicker KHÁM PHÁ NGAY
+          h2 Bất động sản dành cho bạn
+        a(href="#listings")
+          | Xem tất cả
+          svg: use(href="#i-next")
+      .listing-grid(data-reveal-stagger)
+        each item in listings
+          +listingCard(item)
 
-  +section({ class: "categories", id: "projects" })
-    .section
-      p.kicker LỰA CHỌN PHỔ BIẾN
-      h2 Tìm theo nhu cầu của bạn
-      .category-grid(data-reveal-stagger)
-        each cat in categories
-          a.category(href="#listings" class=cat.cls)
-            span
-              strong= cat.name
-              small #{format.formatNumber(cat.count)} bất động sản
-            svg: use(href="#i-next")
+    +section({ class: "categories", id: "projects" })
+      .section
+        p.kicker LỰA CHỌN PHỔ BIẾN
+        h2 Tìm theo nhu cầu của bạn
+        .category-grid(data-reveal-stagger)
+          each cat in categories
+            a.category(href="#listings" class=cat.cls)
+              span
+                strong= cat.name
+                small #{format.formatNumber(cat.count)} bất động sản
+              svg: use(href="#i-next")
