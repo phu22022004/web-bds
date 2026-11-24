@@ -56,7 +56,7 @@
     inputs.forEach(function (input) {
       // Báo lỗi khi rời ô; sau đó vừa gõ vừa cập nhật để lỗi biến mất ngay khi sửa đúng
       input.addEventListener('blur', function () { if (input.value) check(input); input.dataset.touched = '1'; });
-      input.addEventListener('input', function () { if (input.dataset.touched) check(input); });
+      input.addEventListener('input', function () { if (input.dataset.touched || input.getAttribute('aria-invalid') === 'true') check(input); });
     });
 
     var terms = form.querySelector('#terms');

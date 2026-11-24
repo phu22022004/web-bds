@@ -1,5 +1,6 @@
 // Model dự án bất động sản. Xem CLAUDE.md mục 8.
 const mongoose = require('mongoose');
+const slugUpdater = require('mongoose-slug-updater');
 
 const projectSchema = new mongoose.Schema(
   {
@@ -26,5 +27,8 @@ const projectSchema = new mongoose.Schema(
 
 projectSchema.index({ deleted: 1, status: 1, 'address.province': 1 });
 projectSchema.index({ name: 'text' });
+
+// Plugin slug gắn trực tiếp vào schema (không dùng mongoose.plugin toàn cục) để không phụ thuộc thứ tự nạp file
+projectSchema.plugin(slugUpdater);
 
 module.exports = mongoose.model('Project', projectSchema, 'projects');

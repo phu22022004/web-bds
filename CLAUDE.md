@@ -324,7 +324,7 @@ Chỉ làm khi chủ dự án yêu cầu rõ: thanh toán, ví, nạp tiền, g�
 - [x] **GĐ1b. Chuẩn hóa design token:** tạo `public/css/base.css`, gom font, màu, cỡ chữ, breakpoint theo mục 7A; xử lý danh sách chênh lệch; ảnh chụp trước và sau từng trang.
 - [x] **GĐ2. Backend phía client:** kết nối Mongo, seed dữ liệu, danh sách có tìm kiếm, lọc, sắp xếp, phân trang; trang chi tiết; slug.
 - [x] **GĐ3. Tài khoản:** đăng ký, đăng nhập (bcrypt, session lưu ở Mongo), đăng xuất, phân loại tài khoản, quên mật khẩu bằng OTP qua email, lưu tin yêu thích.
-- [ ] **GĐ4. Kênh người bán:** đăng tin nhiều bước, quản lý tin theo tab trạng thái, sửa, ẩn, gia hạn, xóa mềm, tổng quan; giao diện mobile-first như mục 7.6.
+- [x] **GĐ4. Kênh người bán:** đăng tin nhiều bước, quản lý tin theo tab trạng thái, sửa, ẩn, gia hạn, xóa mềm, tổng quan; giao diện mobile-first như mục 7.6.
 - [ ] **GĐ5. Admin:** đăng nhập admin, phân quyền theo Role, duyệt hoặc từ chối tin (kèm lý do), CRUD dự án, tin tức, người dùng, upload Cloudinary.
 - [ ] **GĐ6. Hoàn thiện:** validate đầu vào, xử lý lỗi, trang 404, responsive, README (tính năng, sơ đồ kiến trúc, cách chạy, ảnh chụp), `.env.example`.
 
@@ -355,3 +355,4 @@ Khi xong một giai đoạn, đánh dấu `[x]` ở trên và ghi một dòng ng
 - 2026-11-24: GĐ1b xong (base.css là nguồn token duy nhất, gom 3 sắc đỏ, bỏ Roboto/Playfair, chữ >= 11px, 4 breakpoint, gỡ 207 !important). Lighthouse mobile: A11y 93–100, BP 100, Perf 76–99.
 - 2026-11-24: GĐ2 xong (kết nối Atlas db BDS, model Listing/Project/News, seed 68 tin + 14 dự án + 14 tin tức, lọc/sắp xếp/phân trang trên URL, trang chi tiết theo slug, trang chủ dùng dữ liệu thật). Lighthouse mobile: A11y 100, BP 100, Perf 77–99. Còn lại: tiêu đề/ảnh dự án mẫu hư cấu, Cloudinary để GĐ5.
 - 2026-11-24: GĐ3 xong (đăng ký/đăng nhập bcrypt, session lưu Mongo, đăng xuất, quên mật khẩu OTP qua email, tin đã lưu, helmet+CSP, CSRF, rate-limit). npm run test:auth: 81/81 đạt. Lighthouse mobile: A11y 100, BP 100, Perf 82–99. Chưa kiểm tra gửi email OTP thật (mới xác thực SMTP).
+- 2026-11-24: GĐ4 xong (kênh người bán mobile-first: tổng quan, quản lý tin 8 tab có đếm, đăng/sửa tin 5 bước + upload Cloudinary, ẩn/hiện/gia hạn/xóa mềm có modal xác nhận, khách hàng (Lead), tài khoản; kiểm tra quyền sở hữu mọi route). npm run test:seller: 137/137, test:auth: 81/81, test:seller-ui: 62/62. Lighthouse mobile: A11y 98–100, BP 100, Perf 97–99. Tạm thời duyệt tin bằng npm run approve (GĐ5 thay bằng admin).

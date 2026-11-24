@@ -8,8 +8,12 @@ const methodOverride = require('method-override');
 const flash = require('connect-flash');
 
 const clientRoutes = require('./routes/client/index.route');
+const sellerRoutes = require('./routes/seller/index.route');
+const system = require('./config/system');
+const sellerService = require('./services/seller.service');
 const commonMiddleware = require('./middlewares/client/common.middleware');
 const csrf = require('./middlewares/client/csrf.middleware');
+const sessionSave = require('./middlewares/client/session-save.middleware');
 const { loadUser } = require('./middlewares/client/auth.middleware');
 const sessionConfig = require('./config/session');
 const format = require('./helper/format');
@@ -49,6 +53,7 @@ app.use(
         upgradeInsecureRequests: isProd ? [] : null, // local chạy http nên không ép https
       },
     },
+    referrerPolicy: { policy: 'same-origin' }, // chỉ gửi Referer trong cùng site (để redirect quay lại trang trước), không lộ ra ngoài
     strictTransportSecurity: isProd,
     crossOriginEmbedderPolicy: false,
   })
@@ -64,9 +69,11 @@ app.use(methodOverride('_method')); // form HTML chỉ có GET/POST: ?_method=PA
 
 app.use(sessionConfig());
 app.use(flash());
+app.use(sessionSave); // lưu session xong rồi mới redirect (tránh mất thông báo flash)
 app.use(loadUser);
 app.use(commonMiddleware);
 app.use(csrf); // sau commonMiddleware để trang lỗi 403 vẫn có menu
+app.use(system.prefixSeller, sellerRoutes); // kênh người bán: /nguoi-ban/*
 app.use('/', clientRoutes);
 
 // 404: không có route nào khớp
@@ -94,7 +101,13 @@ app.use((err, req, res, next) => {
 // Kết nối MongoDB xong mới nhận request
 database
   .connect()
-  .then(() => app.listen(port, () => console.log('Nhà Việt đang chạy tại http://localhost:' + port)))
+  .then(() => {
+    // Bảo trì định kỳ: tin hết hạn -> expired, tin hẹn giờ đến giờ -> active (lúc khởi động và mỗi 10 phút)
+    const maintain = () => sellerService.runMaintenance().catch((e) => console.error('[Bảo trì]', e.message));
+    maintain();
+    setInterval(maintain, 10 * 60 * 1000).unref();
+    app.listen(port, () => console.log('Nhà Việt đang chạy tại http://localhost:' + port));
+  })
   .catch((err) => {
     console.error('Không kết nối được MongoDB:', err.message);
     process.exit(1);

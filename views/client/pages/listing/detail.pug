@@ -107,6 +107,23 @@ block content
               span#phone-text(data-masked=listing.phoneMasked)= listing.phoneMasked
             button.d-btn.primary#phone-btn(type="button" data-url=listing.url + "/so-dien-thoai") Hiện số điện thoại
             a.d-btn.primary#phone-call(href="#" hidden) Gọi ngay
+            if listing.hasOwner
+              form.lead-form#lead-form(method="post" action=listing.url + "/lien-he" novalidate)
+                h3 Hoặc để lại thông tin để được liên hệ
+                input(type="hidden" name="_csrf" value=csrfToken)
+                .lf
+                  label(for="lead-name") Họ và tên
+                  input#lead-name(name="name" maxlength="60" autocomplete="name" value=currentUser ? currentUser.fullName : "" aria-describedby="lead-name-error")
+                  small.field-error#lead-name-error(role="alert")
+                .lf
+                  label(for="lead-phone") Số điện thoại
+                  input#lead-phone(name="phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="0912 345 678" aria-describedby="lead-phone-error")
+                  small.field-error#lead-phone-error(role="alert")
+                .lf
+                  label(for="lead-message") Lời nhắn (không bắt buộc)
+                  textarea#lead-message(name="message" rows="3" maxlength="500" placeholder="Ví dụ: Tôi muốn xem nhà vào cuối tuần")
+                button.d-btn#lead-submit(type="submit" data-loading-text="Đang gửi...") Gửi yêu cầu liên hệ
+                p.lead-result#lead-result(role="status" aria-live="polite")
             p.contact-note Vui lòng nói bạn tìm thấy tin này trên Nhà Việt. Không chuyển tiền đặt cọc khi chưa xem nhà và kiểm tra giấy tờ.
 
     if similar.length

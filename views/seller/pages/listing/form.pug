@@ -1,0 +1,145 @@
+extends ../../layouts/default
+include ../../../client/mixins/section
+
+//- Form đăng / sửa tin nhiều bước: loại tin -> địa chỉ -> thông tin chính -> ảnh -> liên hệ.
+//- Không có JS: hiện đủ 5 phần trong một trang. Có JS: từng bước, thanh tiến trình, kiểm tra từng bước, tự lưu nháp.
+
+block styles
+  link(rel="stylesheet" href="/css/seller-form.css")
+
+//- Ô nhập có nhãn + báo lỗi dưới ô. kind: input (mặc định) | select | textarea
+mixin field(opts)
+  - const o = opts
+  .s-field(class=o.class data-field=o.name)
+    label(for="f-" + o.name)
+      | #{o.label}
+      if o.optional
+        span.optional  (không bắt buộc)
+    if o.kind === "select"
+      select(id="f-" + o.name name=o.name aria-invalid=errors[o.name] ? "true" : "false" aria-describedby="e-" + o.name)
+        option(value="") #{o.placeholder || "Chọn"}
+        each opt in o.options
+          - const v = opt.value !== undefined ? opt.value : opt
+          - const t = opt.label !== undefined ? opt.label : opt
+          option(value=v selected=values[o.name] === v)= t
+    else if o.kind === "textarea"
+      textarea(id="f-" + o.name name=o.name rows="6" maxlength=o.maxlength placeholder=o.placeholder aria-invalid=errors[o.name] ? "true" : "false" aria-describedby="e-" + o.name)= values[o.name]
+    else
+      input(id="f-" + o.name name=o.name type=o.type || "text" inputmode=o.inputmode value=values[o.name] placeholder=o.placeholder maxlength=o.maxlength min=o.min max=o.max autocomplete=o.autocomplete aria-invalid=errors[o.name] ? "true" : "false" aria-describedby="e-" + o.name)
+    if o.hint
+      small.hint= o.hint
+    small.field-error(id="e-" + o.name role="alert")= errors[o.name]
+
+block content
+  - const actionUrl = mode === "edit" ? sellerPrefix + "/tin-dang/" + listing.id + "?_method=PATCH" : sellerPrefix + "/dang-tin"
+  - const stepNames = ["Loại tin", "Địa chỉ", "Thông tin", "Hình ảnh", "Liên hệ"]
+
+  if mode === "edit" && listing.status === "rejected" && listing.rejectReason
+    .s-alert.tone-danger(role="alert")
+      strong Tin bị từ chối.
+      |  Lý do: #{listing.rejectReason}. Hãy chỉnh sửa rồi gửi lại.
+  if mode === "edit"
+    .s-note Mã tin #[b #{listing.code}]. Sau khi lưu, tin sẽ quay lại trạng thái "Chờ duyệt" để được kiểm duyệt lại.
+
+  div.post-wrap(data-start-step=startStep data-mode=mode data-draft-key="nv-draft-" + currentUser.id)
+    ol.progress(aria-label="Các bước đăng tin")
+      each n, i in stepNames
+        li(data-step-label=i + 1)
+          span.dot= i + 1
+          span.name= n
+    .progress-bar(aria-hidden="true"): span
+
+    form#post-form(method="post" action=actionUrl novalidate data-types=JSON.stringify(opts.types) data-max-images=opts.maxImages)
+      input(type="hidden" name="_csrf" value=csrfToken)
+
+      //- ===== Bước 1: loại tin, loại nhà đất =====
+      fieldset.step(data-step="1")
+        legend Loại tin và loại nhà đất
+        .s-field
+          span.label-text Bạn muốn
+          .choice-row(role="radiogroup" aria-label="Loại tin")
+            label.choice
+              input(type="radio" name="purpose" value="sale" checked=values.purpose !== "rent")
+              span Bán nhà đất
+            label.choice
+              input(type="radio" name="purpose" value="rent" checked=values.purpose === "rent")
+              span Cho thuê
+          small.field-error#e-purpose(role="alert")= errors.purpose
+        +field({ name: "propertyType", label: "Loại nhà đất", kind: "select", placeholder: "Chọn loại nhà đất", options: opts.types[values.purpose === "rent" ? "rent" : "sale"] })
+
+      //- ===== Bước 2: địa chỉ =====
+      fieldset.step(data-step="2")
+        legend Địa chỉ bất động sản
+        +field({ name: "province", label: "Tỉnh / Thành phố", kind: "select", placeholder: "Chọn tỉnh / thành phố", options: opts.provinces })
+        +field({ name: "district", label: "Quận / Huyện", placeholder: "Ví dụ: Cầu Giấy", maxlength: 60 })
+        +field({ name: "ward", label: "Phường / Xã", placeholder: "Ví dụ: Phường Dịch Vọng", maxlength: 60, optional: true })
+        +field({ name: "street", label: "Số nhà, tên đường", placeholder: "Ví dụ: 12 Trần Duy Hưng", maxlength: 80, optional: true })
+
+      //- ===== Bước 3: thông tin chính =====
+      fieldset.step(data-step="3")
+        legend Thông tin chính
+        +field({ name: "title", label: "Tiêu đề tin", placeholder: "Ví dụ: Bán căn hộ 2 phòng ngủ, view thoáng, full nội thất", maxlength: 120, hint: "Tiêu đề rõ ràng, nêu loại nhà, vị trí hoặc điểm nổi bật." })
+        +field({ name: "description", label: "Mô tả chi tiết", kind: "textarea", maxlength: 5000, placeholder: "Mô tả vị trí, tiện ích xung quanh, tình trạng nhà, giấy tờ pháp lý..." })
+        .s-field.price-field(data-field="priceValue")
+          label(for="f-priceValue") Giá
+          .price-row
+            input#f-priceValue(name="priceValue" type="text" inputmode="decimal" value=values.priceValue placeholder="Ví dụ: 3,5" maxlength="12" aria-invalid=errors.priceValue ? "true" : "false" aria-describedby="e-priceValue")
+            select#f-priceScale(name="priceScale" aria-label="Đơn vị giá")
+              option(value="billion" selected=values.priceScale !== "million") tỷ đồng
+              option(value="million" selected=values.priceScale === "million") triệu đồng
+            span.price-unit-rent triệu đồng / tháng
+          label.check
+            input(type="checkbox" name="negotiable" checked=values.negotiable)
+            span Giá thỏa thuận
+          small.hint#price-preview(aria-live="polite")
+          small.field-error#e-priceValue(role="alert")= errors.priceValue
+        .two-col
+          +field({ name: "area", label: "Diện tích (m²)", type: "text", inputmode: "decimal", placeholder: "Ví dụ: 85", maxlength: 10 })
+          +field({ name: "bedrooms", label: "Số phòng ngủ", type: "number", inputmode: "numeric", min: 0, max: 20, optional: true })
+        .two-col
+          +field({ name: "bathrooms", label: "Số phòng vệ sinh", type: "number", inputmode: "numeric", min: 0, max: 20, optional: true })
+          +field({ name: "direction", label: "Hướng nhà", kind: "select", placeholder: "Không rõ", options: opts.directions, optional: true })
+        +field({ name: "legal", label: "Giấy tờ pháp lý", kind: "select", placeholder: "Chưa chọn", options: opts.legals, optional: true })
+        +field({ name: "publishAt", label: "Hẹn ngày hiển thị", type: "date", optional: true, hint: "Để trống: hiển thị ngay sau khi được duyệt. Tối đa 30 ngày tới." })
+
+      //- ===== Bước 4: ảnh =====
+      fieldset.step(data-step="4")
+        legend Hình ảnh
+        .uploader#uploader
+          label.drop(for="f-files")
+            svg: use(href="#i-image")
+            strong Chọn ảnh từ thiết bị
+            span JPG, PNG hoặc WEBP · tối đa #{opts.maxImages} ảnh · mỗi ảnh ≤ 5MB
+          input#f-files.sr-only(type="file" accept="image/jpeg,image/png,image/webp" multiple)
+          p.upload-status#upload-status(role="status" aria-live="polite")
+          ul.thumbs#thumbs
+            each url, i in values.images
+              li.thumb(data-url=url)
+                img(src=opts.imgSized(url, 240) alt="Ảnh " + (i + 1) width="120" height="96")
+                input(type="hidden" name="images" value=url)
+                span.cover-tag Ảnh bìa
+                .thumb-actions
+                  button(type="button" data-act="cover") Đặt làm ảnh bìa
+                  button(type="button" data-act="remove" aria-label="Xóa ảnh " + (i + 1)) ×
+          small.hint Ảnh đầu tiên là ảnh bìa. Nên làm mờ khuôn mặt người và biển số xe trước khi đăng công khai.
+          small.field-error#e-images(role="alert")= errors.images
+
+      //- ===== Bước 5: liên hệ =====
+      fieldset.step(data-step="5")
+        legend Thông tin liên hệ
+        +field({ name: "contactName", label: "Tên người liên hệ", autocomplete: "name", maxlength: 60 })
+        +field({ name: "contactPhone", label: "Số điện thoại", type: "tel", inputmode: "tel", autocomplete: "tel", maxlength: 20, hint: "Số điện thoại được che bớt ở trang tin, người xem phải bấm mới hiện đủ." })
+        .review#review(aria-live="polite")
+
+      .form-nav
+        button.btn.ghost#btn-back(type="button") ‹ Quay lại
+        button.btn.primary#btn-next(type="button") Tiếp tục ›
+        button.btn.primary#btn-submit(type="submit" data-loading-text=mode === "edit" ? "Đang lưu..." : "Đang gửi tin...")= mode === "edit" ? "Lưu thay đổi" : "Gửi tin"
+
+    .draft-banner#draft-banner(hidden)
+      span Bạn có bản nháp chưa gửi (lưu trên trình duyệt này).
+      button.btn.ghost(type="button" id="draft-restore") Khôi phục
+      button.btn.ghost(type="button" id="draft-discard") Bỏ bản nháp
+
+block scripts
+  script(src="/js/post-form.js" defer)

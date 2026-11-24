@@ -1,7 +1,7 @@
 /* auth-extra.css — bổ sung cho login.css: báo lỗi từng ô, hộp lỗi chung, trang quên/đặt lại mật khẩu. Chỉ dùng token. */
 
-.field-error { display: block; margin-top: 6px; font-size: 13px; line-height: 1.4; color: var(--color-danger); }
-.field-error:empty { display: none; }
+/* Dành sẵn chỗ cho dòng lỗi: lỗi hiện/ẩn không làm nút bên dưới dịch chuyển (tránh trượt cú chạm trên mobile) */
+.field-error { display: block; min-height: 18px; margin-top: 4px; font-size: 13px; line-height: 1.4; color: var(--color-danger); }
 .input-wrap:has(input[aria-invalid="true"]) { border-color: var(--color-danger); box-shadow: 0 0 0 3px var(--color-danger-soft); }
 .terms-row + .field-error { margin: -8px 0 12px; }
 

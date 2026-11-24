@@ -1,0 +1,16 @@
+//- Thanh bên trái (chỉ hiện trên desktop; trên mobile dùng thanh điều hướng dưới)
+include ../../client/mixins/logo
+
+aside.seller-sidebar
+  +logo()
+  a.sidebar-post(href=sellerPrefix + "/dang-tin")
+    svg: use(href="#i-plus")
+    | Đăng tin
+  nav(aria-label="Kênh người bán")
+    each item in sellerNav
+      a.side-link(href=item.href class=item.key === active ? "active" : null aria-current=item.key === active ? "page" : null)
+        svg: use(href="#" + item.icon)
+        span= item.label
+        if item.key === "leads" && sellerBadges.newLeads
+          b.nav-count= sellerBadges.newLeads
+  a.side-home(href="/") ‹ Về trang chủ

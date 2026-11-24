@@ -140,3 +140,20 @@ body { background: var(--color-page); }
 @media (max-width: 480px) {
   .mini-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ----- Form yêu cầu liên hệ ----- */
+.lead-form { display: grid; gap: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--color-line); }
+.lead-form h3 { margin: 0; font-size: 16px; color: var(--color-heading); }
+.lead-form .lf { display: grid; gap: 4px; }
+.lead-form label { font-size: 14px; font-weight: 600; color: var(--color-text); }
+.lead-form input, .lead-form textarea {
+  width: 100%; min-height: 48px; padding: 0 var(--space-3); border: 1px solid var(--color-line-strong); border-radius: var(--radius-sm);
+  font: inherit; font-size: 16px; background: var(--color-surface);
+}
+.lead-form textarea { padding: var(--space-3); min-height: 84px; resize: vertical; }
+.lead-form [aria-invalid="true"] { border-color: var(--color-danger); }
+.lead-form .field-error { display: block; font-size: 13px; color: var(--color-danger); }
+.lead-form .field-error:empty { display: none; }
+.lead-result { margin: 0; font-size: 14px; font-weight: 500; color: var(--color-success); }
+.lead-result.error { color: var(--color-danger); }
+.lead-result:empty { display: none; }

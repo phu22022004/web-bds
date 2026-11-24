@@ -126,6 +126,7 @@ module.exports.getListingDetail = async (purpose, slug) => {
       images: l.images || [],
       project: l.project,
       views: l.views,
+      hasOwner: !!l.user, // tin có tài khoản người đăng mới nhận được yêu cầu liên hệ (tin dữ liệu mẫu thì không)
       priceText: format.formatPrice(l.price, l.priceUnit),
       areaText: format.formatArea(l.area),
       fullAddress: format.formatFullAddress(l.address),

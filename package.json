@@ -9,11 +9,15 @@
     "shot": "node scripts/screenshot.js",
     "seed": "node seeds/index.js",
     "test:auth": "node scripts/test-auth.js",
-    "check:ui": "node scripts/check-ui.js"
+    "check:ui": "node scripts/check-ui.js",
+    "approve": "node scripts/approve-listing.js",
+    "test:seller": "node scripts/test-seller.js",
+    "test:seller-ui": "node scripts/test-seller-ui.js"
   },
   "license": "ISC",
   "dependencies": {
     "bcrypt": "^6.0.0",
+    "cloudinary": "^2.11.0",
     "connect-flash": "^0.1.1",
     "connect-mongo": "^6.0.0",
     "cookie-parser": "^1.4.7",
@@ -25,6 +29,7 @@
     "method-override": "^3.0.0",
     "mongoose": "^9.13.0",
     "mongoose-slug-updater": "^3.3.0",
+    "multer": "^2.5.0",
     "nodemailer": "^10.6.1",
     "pug": "^3.0.4",
     "sanitize-html": "^2.18.2"

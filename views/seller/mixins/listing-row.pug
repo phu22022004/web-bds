@@ -1,0 +1,55 @@
+//- Một dòng tin trong danh sách quản lý. row: kết quả của seller.service.toRow()
+//- Thao tác ẩn / xóa có data-confirm-*: /js/seller.js hiện hộp thoại xác nhận trước khi gửi form.
+
+//- Form nhỏ cho từng thao tác (PATCH/DELETE giả lập qua ?_method= nhờ method-override)
+mixin actionForm(row, path, method, label, icon, opts)
+  - const o = opts || {}
+  form(method="post" action=sellerPrefix + "/tin-dang/" + row.id + path + "?_method=" + method data-confirm-title=o.title data-confirm-text=o.text data-confirm-label=o.ok)
+    input(type="hidden" name="_csrf" value=csrfToken)
+    button(type="submit" class=o.danger ? "danger" : null)
+      svg: use(href="#" + icon)
+      | #{label}
+
+mixin listingRow(row)
+  article.s-row(data-code=row.code)
+    a.s-thumb(href=sellerPrefix + "/tin-dang/" + row.id + "/sua" tabindex="-1" aria-hidden="true")
+      if row.image
+        img(src=format.imgSized(row.image, 240) alt="" width="120" height="96" loading="lazy")
+      else
+        svg: use(href="#i-image")
+    .s-info
+      .s-line
+        span.s-badge(class="tone-" + row.badgeTone)= row.badgeLabel
+        span.s-purpose= row.purposeLabel
+        strong.s-price= row.priceText
+      h3: a(href=sellerPrefix + "/tin-dang/" + row.id + "/sua")= row.title
+      p.s-meta
+        span Mã tin: #[b #{row.code}]
+        span.dot ·
+        span.s-views
+          svg: use(href="#i-eye")
+          | #{format.formatNumber(row.views)} lượt xem
+        if row.expiresAt
+          span.dot ·
+          span Hết hạn: #{row.expiresAt}
+            if row.daysLeft !== null && row.daysLeft > 0 && row.daysLeft <= 3
+              |  (còn #{row.daysLeft} ngày)
+      if row.status === "rejected" && row.rejectReason
+        p.s-reject Lý do từ chối: #{row.rejectReason}
+    details.action-menu
+      summary(aria-label="Thao tác với tin " + row.code): svg: use(href="#i-more")
+      .menu
+        a(href=sellerPrefix + "/tin-dang/" + row.id + "/sua")
+          svg: use(href="#i-edit")
+          | Sửa tin
+        if row.publicUrl
+          a(href=row.publicUrl target="_blank" rel="noopener")
+            svg: use(href="#i-external")
+            | Xem trên trang
+        if row.can.hide
+          +actionForm(row, "/an", "PATCH", "Ẩn tin", "i-eye-off", { title: "Ẩn tin này?", text: "Tin sẽ không hiển thị với người xem cho đến khi bạn hiện lại.", ok: "Ẩn tin" })
+        if row.can.show
+          +actionForm(row, "/hien", "PATCH", "Hiện tin", "i-eye")
+        if row.can.renew
+          +actionForm(row, "/gia-han", "PATCH", "Gia hạn 30 ngày", "i-refresh")
+        +actionForm(row, "", "DELETE", "Xóa tin", "i-trash", { danger: true, title: "Xóa tin này?", text: "Tin sẽ bị xóa khỏi danh sách và không hiển thị nữa. Bạn không thể hoàn tác.", ok: "Xóa tin" })

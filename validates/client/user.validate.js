@@ -78,4 +78,37 @@ module.exports.safeNext = (next) => {
   return n.startsWith('/') && !n.startsWith('//') && !n.startsWith('/\\') && n.length < 300 ? n : '';
 };
 
+// Cập nhật thông tin cá nhân (kênh người bán, trang Tài khoản)
+module.exports.profile = (body = {}) => {
+  const values = { fullName: str(body.fullName).replace(/\s+/g, ' '), phone: normalizePhone(body.phone) };
+  const errors = {};
+  if (values.fullName.length < 2) errors.fullName = 'Vui lòng nhập họ và tên (ít nhất 2 ký tự)';
+  else if (values.fullName.length > 60) errors.fullName = 'Họ và tên không được dài quá 60 ký tự';
+  if (!validPhone(values.phone)) errors.phone = 'Số điện thoại phải có 10 chữ số, bắt đầu bằng số 0';
+  return { values, errors };
+};
+
+// Đổi mật khẩu khi đã đăng nhập: cần mật khẩu hiện tại
+module.exports.changePassword = (body = {}) => {
+  const errors = {};
+  const current = typeof body.currentPassword === 'string' ? body.currentPassword : '';
+  const next = typeof body.newPassword === 'string' ? body.newPassword : '';
+  if (!current) errors.currentPassword = 'Vui lòng nhập mật khẩu hiện tại';
+  const pe = passwordError(next);
+  if (pe) errors.newPassword = pe;
+  else if (next === current) errors.newPassword = 'Mật khẩu mới phải khác mật khẩu hiện tại';
+  else if (next !== body.confirmPassword) errors.confirmPassword = 'Mật khẩu nhập lại chưa khớp';
+  return { errors, current, next };
+};
+
+// Yêu cầu liên hệ từ khách (form ở trang chi tiết tin)
+module.exports.lead = (body = {}) => {
+  const values = { name: str(body.name).replace(/\s+/g, ' '), phone: normalizePhone(body.phone), message: str(body.message).slice(0, 500) };
+  const errors = {};
+  if (values.name.length < 2) errors.name = 'Vui lòng nhập họ tên (ít nhất 2 ký tự)';
+  else if (values.name.length > 60) errors.name = 'Họ tên không được dài quá 60 ký tự';
+  if (!validPhone(values.phone)) errors.phone = 'Số điện thoại phải có 10 chữ số, bắt đầu bằng số 0';
+  return { values, errors };
+};
+
 module.exports.normalizePhone = normalizePhone;

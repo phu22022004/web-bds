@@ -102,6 +102,35 @@ module.exports.resetPassword = async (email, otp, newPassword) => {
   return { ok: true };
 };
 
+// ---------------------------------------------------------------- Tài khoản (kênh người bán)
+module.exports.getProfile = async (userId) => {
+  const u = await User.findById(userId).select('fullName email phone accountType createdAt').lean();
+  return u ? { fullName: u.fullName, email: u.email, phone: u.phone, accountType: u.accountType, createdAt: u.createdAt } : null;
+};
+
+// Trả về { ok } hoặc { errors } (trùng số điện thoại)
+module.exports.updateProfile = async (userId, { fullName, phone }) => {
+  const dup = await User.exists({ phone, _id: { $ne: userId } });
+  if (dup) return { errors: { phone: 'Số điện thoại này đã được tài khoản khác sử dụng' } };
+  try {
+    await User.updateOne({ _id: userId }, { $set: { fullName, phone } });
+  } catch (e) {
+    if (e.code === 11000) return { errors: { phone: 'Số điện thoại này đã được tài khoản khác sử dụng' } };
+    throw e;
+  }
+  return { ok: true };
+};
+
+// Đổi mật khẩu: kiểm tra mật khẩu hiện tại, rồi đăng xuất các thiết bị khác (giữ lại phiên hiện tại)
+module.exports.changePassword = async (userId, current, next, keepSessionId) => {
+  const u = await User.findById(userId);
+  if (!u || !(await bcrypt.compare(current, u.passwordHash))) return { errors: { currentPassword: 'Mật khẩu hiện tại chưa đúng' } };
+  u.passwordHash = await bcrypt.hash(next, BCRYPT_ROUNDS);
+  await u.save();
+  await mongoose.connection.db.collection('sessions').deleteMany({ session: { $regex: String(u._id) }, _id: { $ne: keepSessionId } });
+  return { ok: true };
+};
+
 // ---------------------------------------------------------------- Tin đã lưu
 // Bật/tắt lưu tin. Trả về { saved: true|false } hoặc null nếu tin không tồn tại / chưa duyệt.
 module.exports.toggleSaved = async (userId, listingId) => {

@@ -1,5 +1,6 @@
 // Model tin đăng (bán / cho thuê). Xem CLAUDE.md mục 8.
 const mongoose = require('mongoose');
+const slugUpdater = require('mongoose-slug-updater');
 const { PROPERTY_TYPES } = require('../helper/constants');
 
 const listingSchema = new mongoose.Schema(
@@ -52,5 +53,8 @@ const listingSchema = new mongoose.Schema(
 listingSchema.index({ status: 1, purpose: 1, 'address.province': 1, price: 1 });
 listingSchema.index({ status: 1, purpose: 1, publishAt: -1 });
 listingSchema.index({ title: 'text' });
+
+// Plugin slug gắn trực tiếp vào schema (không dùng mongoose.plugin toàn cục) để không phụ thuộc thứ tự nạp file
+listingSchema.plugin(slugUpdater);
 
 module.exports = mongoose.model('Listing', listingSchema, 'listings');

@@ -1,0 +1,17 @@
+//- Thanh điều hướng dưới (mobile): Tổng quan, Tin đăng, nút tròn nổi "+ Đăng tin" ở giữa, Khách hàng, Tài khoản
+- const byKey = Object.fromEntries(sellerNav.map((i) => [i.key, i]))
+mixin tab(item)
+  a.tab(href=item.href class=item.key === active ? "active" : null aria-current=item.key === active ? "page" : null)
+    svg: use(href="#" + item.icon)
+    span= item.label
+    if item.key === "leads" && sellerBadges.newLeads
+      b.nav-count= sellerBadges.newLeads
+
+nav.bottom-nav(aria-label="Điều hướng kênh người bán")
+  +tab(byKey.overview)
+  +tab(byKey.listings)
+  a.fab(href=sellerPrefix + "/dang-tin" aria-label="Đăng tin mới")
+    svg: use(href="#i-plus")
+    span Đăng tin
+  +tab(byKey.leads)
+  +tab(byKey.account)

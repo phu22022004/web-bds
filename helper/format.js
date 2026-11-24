@@ -89,14 +89,19 @@ function initials(name = '') {
 // imgSrcset(url, [480, 960]) -> "url&w=480 480w, url&w=960 960w" (chỉ cho ảnh Unsplash; ảnh khác trả chuỗi rỗng)
 // Mỗi màn hình tải đúng kích thước cần, thay vì luôn tải ảnh lớn nhất.
 function imgSrcset(url, widths) {
-  if (!url || !url.includes('images.unsplash.com')) return '';
+  if (!url) return '';
+  if (url.includes('res.cloudinary.com')) return widths.map((w) => `${imgSized(url, w)} ${w}w`).join(', ');
+  if (!url.includes('images.unsplash.com')) return '';
   const base = url.replace(/&h=\d+/, '');
   return widths.map((w) => base.replace(/([?&])w=\d+/, `$1w=${w}`) + ` ${w}w`).join(', ');
 }
 
-// imgSized(url, 200) -> URL ảnh Unsplash với chiều rộng 200px (dùng cho ảnh thu nhỏ). Ảnh khác giữ nguyên.
+// imgSized(url, 200) -> URL ảnh có chiều rộng 200px (dùng cho ảnh thu nhỏ). Ảnh khác giữ nguyên.
+// Cloudinary: chèn biến đổi f_auto (định dạng nhẹ nhất trình duyệt hỗ trợ), q_auto, w_<rộng> sau "/image/upload/".
 function imgSized(url, width) {
-  if (!url || !url.includes('images.unsplash.com')) return url;
+  if (!url) return url;
+  if (url.includes('res.cloudinary.com')) return url.replace('/image/upload/', `/image/upload/f_auto,q_auto,w_${width},c_limit/`);
+  if (!url.includes('images.unsplash.com')) return url;
   return url.replace(/&h=\d+/, '').replace(/([?&])w=\d+/, `$1w=${width}`);
 }
 
