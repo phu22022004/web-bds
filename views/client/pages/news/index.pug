@@ -1,5 +1,7 @@
 extends ../../layouts/default
 include ../../mixins/section
+include ../../mixins/pagination
+include ../../mixins/empty-state
 
 block styles
   link(rel="stylesheet" href="/css/page5.css")
@@ -18,7 +20,7 @@ block content
         span ›
         span Tin tức
       form.compact-search(action="/tin-tuc" method="get")
-        input(type="search" name="keyword" placeholder="Tìm kiếm tin tức" aria-label="Tìm kiếm tin tức")
+        input(type="search" name="keyword" value=params.keyword placeholder="Tìm kiếm tin tức" aria-label="Tìm kiếm tin tức" maxlength="80")
         button(type="submit" aria-label="Tìm kiếm")
           svg(viewBox="0 0 24 24")
             circle(cx="11" cy="11" r="7")
@@ -29,38 +31,42 @@ block content
       h1 Tin tức bất động sản mới nhất
       p Thông tin mới, đầy đủ, hấp dẫn về thị trường bất động sản Việt Nam.
 
-    +section({ class: "highlights", label: "Tin nổi bật" })
-      a.lead-story.story-card(href="/tin-tuc")
-        img(src=lead.image alt=lead.alt width="1200" height="800")
-        .lead-overlay
-          span= lead.category
-          h2= lead.title
-          p= lead.meta
-      .side-highlights
-        each m in minis
-          a.mini-story(href="/tin-tuc")
-            img(src=m.image alt="" width="800" height="560" loading="lazy")
-            div
-              span= m.category
-              h3= m.title
-              p= m.meta
+    if lead
+      +section({ class: "highlights", label: "Tin nổi bật" })
+        a.lead-story.story-card(href=lead.url)
+          img(src=lead.image srcset=format.imgSrcset(lead.image, [640, 1000]) sizes="(max-width: 1024px) 100vw, 715px" alt="" width="1200" height="800" fetchpriority="high")
+          .lead-overlay
+            span= lead.category
+            h2= lead.title
+            p= lead.meta
+        .side-highlights
+          each m in minis
+            a.mini-story(href=m.url)
+              img(src=m.image srcset=format.imgSrcset(m.image, [240, 480]) sizes="132px" alt="" width="800" height="560" loading="lazy")
+              div
+                span= m.category
+                h3= m.title
+                p= m.when
 
     .content-grid
       +section({ class: "article-feed" })
         .section-title
-          h2 Tin tức mới nhất
+          h2= params.keyword ? "Kết quả cho “" + params.keyword + "”" : "Tin tức mới nhất"
           span
-        div(data-reveal-stagger)
-          each a in articles
-            article.article-row
-              a.article-image(href="/tin-tuc" tabindex="-1" aria-hidden="true")
-                img(src=a.image alt="" width="800" height="560" loading="lazy")
-              .article-copy
-                p.eyebrow= a.category
-                h3: a(href="/tin-tuc")= a.title
-                p.meta= a.meta
-                p.description= a.description
-        a.load-more(href="/tin-tuc?page=2") Xem thêm
+        if articles.length
+          div(data-reveal-stagger)
+            each a in articles
+              article.article-row
+                a.article-image(href=a.url tabindex="-1" aria-hidden="true")
+                  img(src=a.image srcset=format.imgSrcset(a.image, [320, 640]) sizes="(max-width: 768px) 128px, 252px" alt="" width="800" height="560" loading="lazy")
+                .article-copy
+                  p.eyebrow= a.category
+                  h3: a(href=a.url)= a.title
+                  p.meta= a.meta
+                  p.description= a.summary
+          +pagination(pg, "/tin-tuc", params)
+        else
+          +emptyState("Không tìm thấy bài viết nào phù hợp.", [{ href: "/tin-tuc", label: "Xem tất cả tin tức", primary: true }, { href: "/", label: "Về trang chủ" }])
 
       aside.sidebar
         +section({ class: "popular-card" })
@@ -68,11 +74,11 @@ block content
             h2 Bài viết được xem nhiều nhất
             span
           each p, i in popular
-            a.popular-item(href="/tin-tuc")
+            a.popular-item(href=p.url)
               b= "0" + (i + 1)
               div
                 h3= p.title
-                p= p.meta
+                p= p.when
         +section({ class: "newsletter" })
           span BẢN TIN BẤT ĐỘNG SẢN
           h2 Đừng bỏ lỡ thông tin quan trọng
@@ -87,8 +93,8 @@ block content
         span
       .location-grid(data-reveal-stagger)
         each l in locations
-          a(href="/nha-dat-ban?province=" + l.slug)
-            img(src=l.image alt="" width="600" height="400" loading="lazy")
+          a(href=l.url)
+            img(src=l.image srcset=format.imgSrcset(l.image, [320, 640]) sizes="(max-width: 768px) 100vw, 370px" alt="" width="600" height="400" loading="lazy")
             span Bất động sản
               br
               b= l.name

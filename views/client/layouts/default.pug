@@ -18,6 +18,7 @@ html(lang="vi")
     link(href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet")
     //- base.css nạp trước CSS của từng trang
     link(rel="stylesheet" href="/css/base.css")
+    link(rel="stylesheet" href="/css/components.css")
     block styles
     link(rel="stylesheet" href="/css/header-footer.css")
     script(src="/js/reveal.js" defer)
@@ -31,4 +32,7 @@ html(lang="vi")
     block content
     include ../partials/footer
     block shellClose
+    button#to-top.to-top(type="button" aria-label="Lên đầu trang")
+      svg: use(href="#i-up")
+    script(src="/js/site.js" defer)
     block scripts

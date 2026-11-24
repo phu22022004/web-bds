@@ -1,0 +1,98 @@
+/* home-sections.css — các mục mới của trang chủ (GĐ2): tin tức, dự án nổi bật, theo địa điểm, công cụ vay, dịch vụ. Chỉ dùng token. */
+.section-heading > a { min-height: 44px; }
+.home-empty { padding: var(--space-6) 0; color: var(--color-muted); font-size: 16px; }
+.home-empty a { color: var(--color-primary); font-weight: 600; }
+.card h3 a { display: block; }
+/* Giá thuê dài ("18 triệu/tháng"): không bẻ dòng giữa giá, cho phép diện tích xuống dòng */
+.details { flex-wrap: wrap; row-gap: 4px; }
+.details strong { white-space: nowrap; }
+
+/* Tin tức: 1 bài lớn + danh sách bài nhỏ */
+.news-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: var(--space-5); }
+.news-lead { position: relative; display: block; min-height: 380px; border-radius: var(--radius-lg); overflow: hidden; color: var(--color-surface); }
+.news-lead img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
+.news-lead:hover img { transform: scale(1.03); }
+.news-lead::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(16, 24, 40, 0.85), rgba(16, 24, 40, 0.05) 70%); }
+.news-lead-body { position: absolute; z-index: 1; left: var(--space-5); right: var(--space-5); bottom: var(--space-5); display: grid; gap: var(--space-2); }
+.news-lead-body small { font-size: 13px; font-weight: 700; letter-spacing: 1.2px; }
+.news-lead-body strong { font-size: 24px; line-height: 1.35; }
+.news-lead-body em { font-style: normal; font-size: 14px; opacity: 0.9; }
+.news-items { display: grid; gap: var(--space-3); align-content: start; }
+.news-item { display: grid; grid-template-columns: 132px 1fr; gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--color-line); border-radius: var(--radius-md); background: var(--color-surface); }
+.news-item:hover { box-shadow: var(--shadow-card); }
+.news-item img { width: 132px; height: 90px; object-fit: cover; border-radius: var(--radius-sm); }
+.news-item span { display: grid; gap: 4px; align-content: center; min-width: 0; }
+.news-item small { font-size: 12px; font-weight: 700; letter-spacing: 1px; color: var(--color-primary); }
+.news-item strong { font-size: 15px; line-height: 1.45; font-weight: 600; color: var(--color-ink); display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.news-item em { font-style: normal; font-size: 13px; color: var(--color-muted); }
+
+/* Dự án nổi bật: cuộn ngang */
+.projects-band { background: var(--color-page); }
+.projects-band .section { padding-top: var(--space-7); padding-bottom: var(--space-7); }
+.project-scroller { display: flex; gap: var(--space-4); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: var(--space-3); }
+.project-tile { flex: 0 0 300px; scroll-snap-align: start; border: 1px solid var(--color-line); border-radius: var(--radius-md); background: var(--color-surface); overflow: hidden; }
+.project-tile:hover { box-shadow: var(--shadow-card); }
+.tile-image { position: relative; display: block; height: 190px; }
+.tile-image img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tile-status { position: absolute; top: var(--space-3); left: var(--space-3); padding: 4px 10px; border-radius: var(--radius-pill); background: var(--color-success-soft); color: var(--color-success); font-size: 12px; font-weight: 700; }
+.tile-status.upcoming { background: var(--color-warning-soft); color: var(--color-warning); }
+.tile-status.handed-over { background: var(--color-neutral-soft); color: var(--color-neutral); }
+.tile-body { display: grid; gap: 4px; padding: var(--space-4); }
+.tile-body strong { font-size: 17px; color: var(--color-heading); }
+.tile-body small { font-size: 14px; color: var(--color-muted); }
+.tile-body em { font-style: normal; font-size: 15px; font-weight: 700; color: var(--color-primary); }
+
+/* Theo địa điểm */
+.location-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); }
+.location-tile { position: relative; display: block; height: 160px; border-radius: var(--radius-md); overflow: hidden; color: var(--color-surface); }
+.location-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
+.location-tile:hover img { transform: scale(1.05); }
+.location-tile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(16, 24, 40, 0.8), rgba(16, 24, 40, 0.05) 70%); }
+.location-tile span { position: absolute; z-index: 1; left: var(--space-4); bottom: var(--space-4); display: grid; gap: 2px; }
+.location-tile strong { font-size: 20px; }
+.location-tile small { font-size: 14px; opacity: 0.92; }
+
+/* Công cụ tính khoản vay */
+.tools { background: var(--color-surface); }
+.tools .section { padding-top: var(--space-7); padding-bottom: var(--space-7); }
+.loan-card { display: grid; grid-template-columns: 1.1fr 1fr; gap: var(--space-5); padding: var(--space-5); border: 1px solid var(--color-line); border-radius: var(--radius-lg); background: var(--color-page); }
+.loan-form { display: grid; gap: var(--space-4); align-content: start; }
+.loan-field { display: grid; gap: 6px; }
+.loan-field label { font-size: 14px; font-weight: 600; color: var(--color-text); }
+.loan-field input { min-height: 48px; padding: 0 var(--space-3); border: 1px solid var(--color-line-strong); border-radius: var(--radius-sm); font-size: 16px; background: var(--color-surface); }
+.loan-field input[aria-invalid="true"] { border-color: var(--color-danger); }
+.field-error { min-height: 16px; font-size: 13px; color: var(--color-danger); }
+.loan-button { min-height: 48px; border: 0; border-radius: var(--radius-md); background: var(--color-primary); color: var(--color-surface); font-size: 16px; font-weight: 600; cursor: pointer; }
+.loan-button:hover { background: var(--color-primary-dark); }
+.loan-result { display: grid; gap: var(--space-3); align-content: center; padding: var(--space-5); border-radius: var(--radius-md); background: var(--color-surface); border: 1px solid var(--color-line); }
+.loan-result div { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); padding-bottom: var(--space-3); border-bottom: 1px solid var(--color-line); }
+.loan-result div:last-child { border-bottom: 0; padding-bottom: 0; }
+.loan-result span { font-size: 15px; color: var(--color-muted); }
+.loan-result strong { font-size: 20px; color: var(--color-heading); text-align: right; }
+.loan-result div:first-child strong { color: var(--color-primary); font-size: 24px; }
+.loan-note { grid-column: 1 / -1; margin: 0; font-size: 13px; color: var(--color-muted); }
+
+/* Giới thiệu dịch vụ */
+.service-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); }
+.service-card { padding: var(--space-5); border: 1px solid var(--color-line); border-radius: var(--radius-md); background: var(--color-surface); }
+.service-card svg { width: 32px; height: 32px; padding: 6px; box-sizing: content-box; border-radius: var(--radius-md); background: var(--color-primary-soft); color: var(--color-primary); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.service-card h3 { margin: var(--space-3) 0 var(--space-2); font-size: 18px; color: var(--color-heading); }
+.service-card p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--color-muted); }
+
+@media (max-width: 1024px) {
+  .news-grid { grid-template-columns: minmax(0, 1fr); }
+  .news-lead { min-height: 300px; }
+  .location-tiles { grid-template-columns: repeat(2, 1fr); }
+  .loan-card { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 768px) {
+  .news-item { grid-template-columns: 110px 1fr; }
+  .news-item img { width: 110px; }
+  .news-lead-body strong { font-size: 20px; }
+  .project-tile { flex-basis: 78vw; }
+  .service-grid { grid-template-columns: minmax(0, 1fr); }
+  .loan-card { padding: var(--space-4); }
+}
+@media (max-width: 480px) {
+  .location-tiles { grid-template-columns: minmax(0, 1fr); }
+}

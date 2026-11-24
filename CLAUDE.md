@@ -322,7 +322,7 @@ Chỉ làm khi chủ dự án yêu cầu rõ: thanh toán, ví, nạp tiền, g�
 - [ ] **GĐ0. Đọc và lập kế hoạch (chưa viết code):** đọc toàn bộ HTML/CSS, liệt kê thành phần lặp lại và chỗ cần dữ liệu động, xác nhận cấu trúc thư mục, data model, danh sách route. Hỏi lại các điểm mơ hồ.
 - [x] **GĐ1. HTML sang Pug:** layout, partials, mixins; route cho 6 trang với dữ liệu mẫu tĩnh; đối chiếu ảnh chụp trước và sau; dọn file `.html` vào `_to_delete/` khi được duyệt.
 - [x] **GĐ1b. Chuẩn hóa design token:** tạo `public/css/base.css`, gom font, màu, cỡ chữ, breakpoint theo mục 7A; xử lý danh sách chênh lệch; ảnh chụp trước và sau từng trang.
-- [ ] **GĐ2. Backend phía client:** kết nối Mongo, seed dữ liệu, danh sách có tìm kiếm, lọc, sắp xếp, phân trang; trang chi tiết; slug.
+- [x] **GĐ2. Backend phía client:** kết nối Mongo, seed dữ liệu, danh sách có tìm kiếm, lọc, sắp xếp, phân trang; trang chi tiết; slug.
 - [ ] **GĐ3. Tài khoản:** đăng ký, đăng nhập (bcrypt, session lưu ở Mongo), đăng xuất, phân loại tài khoản, quên mật khẩu bằng OTP qua email, lưu tin yêu thích.
 - [ ] **GĐ4. Kênh người bán:** đăng tin nhiều bước, quản lý tin theo tab trạng thái, sửa, ẩn, gia hạn, xóa mềm, tổng quan; giao diện mobile-first như mục 7.6.
 - [ ] **GĐ5. Admin:** đăng nhập admin, phân quyền theo Role, duyệt hoặc từ chối tin (kèm lý do), CRUD dự án, tin tức, người dùng, upload Cloudinary.
@@ -353,3 +353,4 @@ Khi xong một giai đoạn, đánh dấu `[x]` ở trên và ghi một dòng ng
 - 2026-11-24: tạo CLAUDE.md, chưa bắt đầu GĐ0.
 - 2026-11-24: GĐ1 xong (6 trang sang Pug, lệch pixel < 0,4% so với bản gốc). Còn chờ chủ dự án xác nhận để chuyển file .html vào _to_delete/.
 - 2026-11-24: GĐ1b xong (base.css là nguồn token duy nhất, gom 3 sắc đỏ, bỏ Roboto/Playfair, chữ >= 11px, 4 breakpoint, gỡ 207 !important). Lighthouse mobile: A11y 93–100, BP 100, Perf 76–99.
+- 2026-11-24: GĐ2 xong (kết nối Atlas db BDS, model Listing/Project/News, seed 68 tin + 14 dự án + 14 tin tức, lọc/sắp xếp/phân trang trên URL, trang chi tiết theo slug, trang chủ dùng dữ liệu thật). Lighthouse mobile: A11y 100, BP 100, Perf 77–99. Còn lại: tiêu đề/ảnh dự án mẫu hư cấu, Cloudinary để GĐ5.

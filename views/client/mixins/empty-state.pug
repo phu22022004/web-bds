@@ -1,0 +1,13 @@
+//- +emptyState(text, actions): trạng thái rỗng có hình minh họa và nút hành động (Quy tắc 3, không để trang trắng).
+//- actions: [{ href, label, primary }]
+mixin emptyState(text, actions)
+  .empty-state(role="status")
+    svg.empty-illustration(viewBox="0 0 120 96" aria-hidden="true")
+      path(d="M14 48 60 12l46 36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round")
+      path(d="M26 44v38h68V44" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round")
+      circle(cx="84" cy="72" r="14" fill="var(--color-surface)" stroke="currentColor" stroke-width="3")
+      path(d="m94 82 12 12" stroke="currentColor" stroke-width="3" stroke-linecap="round")
+    p.empty-text= text
+    .empty-actions
+      each a in (actions || [])
+        a.empty-btn(class=a.primary ? "primary" : null href=a.href)= a.label

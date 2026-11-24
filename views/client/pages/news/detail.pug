@@ -1,0 +1,52 @@
+extends ../../layouts/default
+include ../../mixins/section
+include ../../mixins/mini-cards
+
+//- Chi tiết tin tức: /tin-tuc/:slug
+
+block styles
+  link(rel="stylesheet" href="/css/detail.css")
+
+block content
+  main#main.detail-page
+    .detail-container
+      nav.d-breadcrumb(aria-label="Đường dẫn")
+        a(href="/") Trang chủ
+        span ›
+        a(href="/tin-tuc") Tin tức
+        span ›
+        span.current= article.title
+
+      .detail-grid
+        article.detail-main.article
+          +section({ tag: "header", class: "article-head", now: true })
+            p.d-eyebrow= article.category
+            h1= article.title
+            p.article-meta #{article.date} · #{article.meta.split(" · ")[1]} · #{format.formatNumber(article.views)} lượt xem
+          if article.image
+            +section({ tag: "div", class: "article-cover", now: true })
+              img(src=article.image srcset=format.imgSrcset(article.image, [640, 1000, 1400]) sizes="(max-width: 1024px) 100vw, 836px" alt="" width="1200" height="800" fetchpriority="high")
+          +section({ class: "article-content" })
+            //- content đã được sanitize trong news.service.js trước khi đưa ra view
+            != article.content
+          .d-actions
+            button.d-btn#share-btn(type="button") Sao chép liên kết
+            span.d-toast#share-toast(role="status")
+
+        aside.detail-side
+          +section({ tag: "div", class: "side-list" })
+            h2 Bài viết được xem nhiều
+            each p, i in popular
+              a.side-item(href=p.url)
+                b= "0" + (i + 1)
+                span= p.title
+
+    if related.length
+      +section({ class: "detail-container similar" })
+        h2 Bài viết liên quan
+        .mini-grid(data-reveal-stagger)
+          each r in related
+            +miniNews(r)
+
+block scripts
+  script(src="/js/detail.js" defer)

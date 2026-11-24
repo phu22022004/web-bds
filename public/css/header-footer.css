@@ -304,7 +304,7 @@ footer .footer-intro p {
   line-height: 1.7;
 }
 
-footer .footer-grid h4 {
+footer .footer-grid .footer-title {
   margin: 0 0 17px;
   font-size: 17px;
   color: var(--color-heading);

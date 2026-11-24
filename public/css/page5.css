@@ -71,7 +71,7 @@
 .sidebar { min-width: 0; }
 .popular-card { position: sticky; top: 90px; }
 .popular-item { display: grid; grid-template-columns: 46px 1fr; gap: 12px; padding: 15px 0; border-bottom: 1px solid var(--color-line); }
-.popular-item b { font-size: 27px; line-height: 1; color: var(--color-line-strong); font-weight: 700; }
+.popular-item b { font-size: 27px; line-height: 1; color: var(--color-muted); font-weight: 700; }
 .popular-item:first-of-type b { color: var(--color-primary); }
 .popular-item h3 { margin: -2px 0 8px; font-size: 15px; line-height: 1.45; }
 .newsletter { margin-top: 34px; padding: 27px 25px; border-radius: 4px; color: white; background: var(--color-primary-dark); }

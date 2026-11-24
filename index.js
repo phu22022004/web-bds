@@ -6,6 +6,7 @@ const express = require('express');
 const clientRoutes = require('./routes/client/index.route');
 const commonMiddleware = require('./middlewares/client/common.middleware');
 const format = require('./helper/format');
+const database = require('./config/database');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -16,6 +17,8 @@ app.set('view engine', 'pug');
 
 // Helper định dạng (giá, diện tích, thời gian) dùng được trong mọi file Pug: format.formatPrice(...)
 app.locals.format = format;
+// buildUrl(basePath, params, override): dựng URL giữ nguyên bộ lọc, dùng cho phân trang và link lọc
+app.locals.buildUrl = require('./helper/pagination').buildUrl;
 
 // File tĩnh (css, js, ảnh, favicon) nằm trong public/
 app.use(express.static(path.join(__dirname, 'public')));
@@ -45,6 +48,11 @@ app.use((err, req, res, next) => {
   });
 });
 
-app.listen(port, () => {
-  console.log(`Nhà Việt đang chạy tại http://localhost:${port}`);
-});
+// Kết nối MongoDB xong mới nhận request
+database
+  .connect()
+  .then(() => app.listen(port, () => console.log('Nhà Việt đang chạy tại http://localhost:' + port)))
+  .catch((err) => {
+    console.error('Không kết nối được MongoDB:', err.message);
+    process.exit(1);
+  });

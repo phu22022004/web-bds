@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 
 const args = Object.fromEntries(
-  process.argv.slice(2).map((a) => a.replace(/^--/, '').split('='))
+  process.argv.slice(2).map((a) => { const t = a.replace(/^--/, ''); const i = t.indexOf('='); return [t.slice(0, i), t.slice(i + 1)]; }) // tách ở dấu = đầu tiên (giá trị có thể chứa dấu =)
 );
 const page = args.page || 'home';
 const tag = args.tag || 'gd1-after';
@@ -31,8 +31,9 @@ const VIEWPORTS = {
 function startStatic() {
   const types = { '.html': 'text/html', '.css': 'text/css', '.svg': 'image/svg+xml', '.js': 'text/javascript' };
   const server = http.createServer((req, res) => {
-    const file = path.join(root, decodeURIComponent(req.url.split('?')[0]));
-    if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+    const staticRoot = path.join(root, '_to_delete'); // HTML gốc đã chuyển vào _to_delete/
+    const file = path.join(staticRoot, decodeURIComponent(req.url.split('?')[0]));
+    if (!file.startsWith(staticRoot) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
       res.writeHead(404); return res.end('404');
     }
     res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' });
@@ -42,7 +43,8 @@ function startStatic() {
 }
 
 (async () => {
-  const route = ROUTES[page];
+  // --path=/duong-dan cho phép chụp trang bất kỳ (ví dụ trang chi tiết); --page chỉ là tên file ảnh
+  const route = args.path ? { pug: args.path } : ROUTES[page];
   if (!route) throw new Error('Trang không hợp lệ: ' + page);
   const isBaseline = tag === 'baseline';
   let server, base, urlPath;

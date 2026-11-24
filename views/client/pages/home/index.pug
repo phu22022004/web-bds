@@ -4,6 +4,7 @@ include ../../mixins/listing-card
 
 block styles
   link(rel="stylesheet" href="/css/homepage.css")
+  link(rel="stylesheet" href="/css/home-sections.css")
 
 block content
   main#main
@@ -15,13 +16,14 @@ block content
         h1 Tìm ngôi nhà dành riêng cho bạn
         p.hero-sub Hàng ngàn bất động sản được cập nhật mỗi ngày trên khắp Việt Nam
 
-        form.search-panel(action="#listings")
+        //- action đổi theo tab đang chọn (xem /js/home-search.js); không có JS thì tìm trong "Nhà đất bán"
+        form.search-panel#home-search(action="/nha-dat-ban" method="get")
           .tabs
-            input#sale(checked name="purpose" type="radio" value="sale")
+            input#sale(checked name="purpose" type="radio" value="sale" data-action="/nha-dat-ban")
             label(for="sale") Nhà đất bán
-            input#rent(name="purpose" type="radio" value="rent")
+            input#rent(name="purpose" type="radio" value="rent" data-action="/nha-dat-cho-thue")
             label(for="rent") Nhà đất cho thuê
-            input#project(name="purpose" type="radio" value="project")
+            input#project(name="purpose" type="radio" value="project" data-action="/du-an")
             label(for="project") Dự án
           .search-row
             label.select-field
@@ -30,18 +32,18 @@ block content
                 option(value="") Loại nhà đất
                 option(value="apartment") Căn hộ chung cư
                 option(value="house") Nhà riêng
+                option(value="villa") Biệt thự, liền kề
                 option(value="land") Đất nền
             label.search-input
               svg: use(href="#i-search")
-              input(type="search" name="keyword" placeholder="Tìm theo khu vực, dự án...")
+              input(type="search" name="keyword" placeholder="Tìm theo khu vực, dự án..." maxlength="80")
             label.select-field.location-field
               svg: use(href="#i-pin")
               span.sr-only Khu vực
               select(name="province")
                 option(value="") Toàn quốc
-                option(value="ha-noi") Hà Nội
-                option(value="ho-chi-minh") TP. Hồ Chí Minh
-                option(value="da-nang") Đà Nẵng
+                each p in provinceOptions
+                  option(value=p.value)= p.label
             button.search-button(type="submit") Tìm kiếm
 
     +section({ class: "quick-stats", label: "Thống kê" })
@@ -50,17 +52,118 @@ block content
           strong= stat.value
           span= stat.label
 
+    //- Tin tức bất động sản: 1 bài lớn + danh sách bài nhỏ
+    if newsLead
+      +section({ class: "section home-news", id: "news" })
+        .section-heading
+          div
+            p.kicker CẬP NHẬT THỊ TRƯỜNG
+            h2 Tin tức bất động sản
+          a(href="/tin-tuc")
+            | Xem tất cả
+            svg: use(href="#i-next")
+        .news-grid
+          a.news-lead(href=newsLead.url)
+            img(src=newsLead.image srcset=format.imgSrcset(newsLead.image, [640, 1000]) sizes="(max-width: 1024px) 100vw, 600px" alt="" width="1200" height="800" loading="lazy")
+            span.news-lead-body
+              small= newsLead.category
+              strong= newsLead.title
+              em= newsLead.meta
+          .news-items(data-reveal-stagger)
+            each n in newsList
+              a.news-item(href=n.url)
+                img(src=n.image srcset=format.imgSrcset(n.image, [240, 480]) sizes="132px" alt="" width="240" height="160" loading="lazy")
+                span
+                  small= n.category
+                  strong= n.title
+                  em= n.when
+
     +section({ class: "section", id: "listings" })
       .section-heading
         div
           p.kicker KHÁM PHÁ NGAY
           h2 Bất động sản dành cho bạn
-        a(href="#listings")
-          | Xem tất cả
+        a(href="/nha-dat-ban")
+          | Xem thêm
           svg: use(href="#i-next")
-      .listing-grid(data-reveal-stagger)
-        each item in listings
-          +listingCard(item)
+      if listings.length
+        .listing-grid(data-reveal-stagger)
+          each item in listings
+            +listingCard(item)
+      else
+        p.home-empty Chưa có tin nổi bật.
+          a(href="/nguoi-ban/dang-tin") Đăng tin ngay
+
+    //- Dự án nổi bật: cuộn ngang
+    if projects.length
+      +section({ class: "projects-band", id: "du-an-noi-bat" })
+        .section
+          .section-heading
+            div
+              p.kicker DỰ ÁN NỔI BẬT
+              h2 Dự án đáng chú ý
+            a(href="/du-an")
+              | Xem tất cả
+              svg: use(href="#i-next")
+          .project-scroller(data-reveal-stagger tabindex="0" aria-label="Danh sách dự án nổi bật, cuộn ngang")
+            each p in projects
+              a.project-tile(href=p.url)
+                span.tile-image
+                  img(src=p.image srcset=format.imgSrcset(p.image, [320, 640]) sizes="300px" alt="" width="600" height="420" loading="lazy")
+                  span.tile-status(class=p.statusClass)= p.statusLabel
+                span.tile-body
+                  strong= p.name
+                  small= p.address
+                  em= p.priceRange
+
+    //- Bất động sản theo địa điểm
+    if locations.length
+      +section({ class: "section", id: "dia-diem" })
+        .section-heading
+          div
+            p.kicker THEO ĐỊA ĐIỂM
+            h2 Bất động sản theo tỉnh thành
+        .location-tiles(data-reveal-stagger)
+          each l in locations
+            a.location-tile(href=l.url)
+              img(src=l.image srcset=format.imgSrcset(l.image, [320, 640]) sizes="(max-width: 480px) 100vw, 370px" alt="" width="600" height="400" loading="lazy")
+              span
+                strong= l.name
+                small #{format.formatNumber(l.count)} tin đăng
+
+    //- Công cụ hỗ trợ: tính khoản vay (tính ngay trên trình duyệt)
+    +section({ class: "tools", id: "cong-cu" })
+      .section
+        .section-heading
+          div
+            p.kicker CÔNG CỤ HỖ TRỢ
+            h2 Tính khoản vay mua nhà
+        .loan-card
+          form#loan-form.loan-form(novalidate)
+            .loan-field
+              label(for="loan-amount") Số tiền vay (triệu đồng)
+              input#loan-amount(type="number" inputmode="numeric" min="1" step="1" value="1500" required)
+              small.field-error(data-error-for="loan-amount")
+            .loan-field
+              label(for="loan-rate") Lãi suất (%/năm)
+              input#loan-rate(type="number" inputmode="decimal" min="0.1" max="30" step="0.1" value="9" required)
+              small.field-error(data-error-for="loan-rate")
+            .loan-field
+              label(for="loan-years") Thời hạn vay (năm)
+              input#loan-years(type="number" inputmode="numeric" min="1" max="35" step="1" value="20" required)
+              small.field-error(data-error-for="loan-years")
+            button.loan-button(type="submit") Tính ngay
+          .loan-result(aria-live="polite")
+            div
+              span Trả hàng tháng
+              strong#loan-monthly —
+            div
+              span Tổng tiền lãi
+              strong#loan-interest —
+            div
+              span Tổng phải trả
+              strong#loan-total —
+          p.loan-note Kết quả chỉ mang tính tham khảo (trả đều gốc và lãi theo công thức niên kim), chưa gồm phí và biến động lãi suất.
 
     +section({ class: "categories", id: "projects" })
       .section
@@ -68,8 +171,32 @@ block content
         h2 Tìm theo nhu cầu của bạn
         .category-grid(data-reveal-stagger)
           each cat in categories
-            a.category(href="#listings" class=cat.cls)
+            a.category(href=cat.url class=cat.cls)
               span
                 strong= cat.name
                 small #{format.formatNumber(cat.count)} bất động sản
               svg: use(href="#i-next")
+
+    //- Giới thiệu dịch vụ
+    +section({ class: "section services", id: "dich-vu" })
+      .section-heading
+        div
+          p.kicker VÌ SAO CHỌN NHÀ VIỆT
+          h2 Tìm nhà dễ dàng, đăng tin đơn giản
+      .service-grid(data-reveal-stagger)
+        .service-card
+          svg: use(href="#i-search")
+          h3 Tìm kiếm nhanh
+          p Lọc theo khu vực, mức giá, diện tích và loại hình. Kết quả lưu ngay trên đường dẫn để bạn chia sẻ dễ dàng.
+        .service-card
+          svg: use(href="#i-pin")
+          h3 Thông tin rõ ràng
+          p Mỗi tin có đầy đủ giá, diện tích, pháp lý và vị trí. Số điện thoại chủ tin được che cho đến khi bạn cần liên hệ.
+        .service-card
+          svg: use(href="#i-plus")
+          h3 Đăng tin miễn phí
+          p Người bán và môi giới đăng tin trong vài bước, theo dõi lượt xem và quản lý tin tại một nơi.
+
+block scripts
+  script(src="/js/home-search.js" defer)
+  script(src="/js/loan-calc.js" defer)

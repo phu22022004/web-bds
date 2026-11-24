@@ -1,19 +1,20 @@
-//- Card tin đăng. item: { title, price, priceUnit, area, bedrooms, address, image, alt, featured, postedLabel, sellerInitials }
+//- Card tin đăng dạng dọc (trang chủ). item: kết quả của mappers.toListingCard()
 mixin listingCard(item)
   article.card
     .image-wrap
-      img(src=item.image alt=item.alt width="900" height="600" loading="lazy")
+      a(href=item.url tabindex="-1" aria-hidden="true")
+        img(src=item.image srcset=format.imgSrcset(item.image, [480, 960]) sizes="(max-width: 768px) 84vw, 280px" alt=item.alt width="900" height="600" loading="lazy")
       if item.featured
         span.badge NỔI BẬT
       button.save(type="button" aria-label="Lưu tin"): svg: use(href="#i-heart")
     .card-body
-      h3= item.title
+      h3: a(href=item.url)= item.title
       .details
         strong= format.formatPrice(item.price, item.priceUnit)
-        span= format.formatArea(item.area) + (item.bedrooms ? " · " + item.bedrooms + " PN" : "")
+        span= format.formatArea(item.area) + (item.bedLabel ? " · " + item.bedLabel : "")
       p
         svg: use(href="#i-pin")
         |  #{item.address}
       .card-footer
-        span= item.postedLabel
+        span= item.posted
         span.avatar= item.sellerInitials

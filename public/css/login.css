@@ -273,7 +273,7 @@
   left: 14px;
   width: 18px;
   height: 18px;
-  color: var(--color-subtle);
+  color: var(--color-muted);
   pointer-events: none;
 }
 
@@ -291,7 +291,7 @@
 }
 
 .input-wrap input::placeholder {
-  color: var(--color-subtle);
+  color: var(--color-muted);
 }
 
 .input-wrap input:focus {
@@ -305,7 +305,7 @@
   background: transparent;
   border: 0;
   padding: 6px;
-  color: var(--color-subtle);
+  color: var(--color-muted);
   cursor: pointer;
   display: grid;
   place-items: center;
@@ -422,7 +422,7 @@
   display: flex;
   align-items: center;
   margin: 22px 0;
-  color: var(--color-subtle);
+  color: var(--color-muted);
   font-size: 13px;
   font-weight: 500;
 }

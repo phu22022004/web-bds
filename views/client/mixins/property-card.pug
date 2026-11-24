@@ -1,27 +1,31 @@
-//- Card tin đăng dạng ngang ở trang danh sách (page2/page3).
-//- item: { image, alt, label, photos, title, price, area, ppm, bedLabel, bathLabel, address, posted }
-//- unit: total | per_month  (rent hiển thị "18 triệu/tháng" bằng class rent-price)
+//- Card tin đăng dạng ngang ở trang danh sách và tin tương tự.
+//- item: kết quả của mappers.toListingCard(); unit: total | per_month
 mixin propertyCard(item, unit)
   article.property-card
     .property-image
-      img(src=item.image alt=item.alt width="900" height="600" loading="lazy")
+      a(href=item.url tabindex="-1" aria-hidden="true")
+        img(src=item.image srcset=format.imgSrcset(item.image, [480, 960]) sizes="(max-width: 768px) 100vw, 285px" alt=item.alt width="900" height="600" loading="lazy")
       if item.label
         span.featured= item.label
-      span.photo-count= item.photos
+      if item.photos
+        span.photo-count= item.photos
     .property-body
-      h3= item.title
+      h3: a(href=item.url)= item.title
       .price-line
         strong(class=unit === "per_month" ? "rent-price" : null)= format.formatPrice(item.price, unit)
         b= format.formatArea(item.area)
-        span ·
-        span= item.ppm
+        if item.ppm
+          span ·
+          span= item.ppm
       .features
-        span
-          svg: use(href="#i-bed")
-          | #{item.bedLabel}
-        span
-          svg: use(href="#i-bath")
-          | #{item.bathLabel}
+        if item.bedLabel
+          span
+            svg: use(href="#i-bed")
+            | #{item.bedLabel}
+        if item.bathLabel
+          span
+            svg: use(href="#i-bath")
+            | #{item.bathLabel}
         span
           svg: use(href="#i-area")
           | #{format.formatArea(item.area)}

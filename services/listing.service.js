@@ -1,130 +1,152 @@
-// Logic cho trang danh sách tin bán / cho thuê. GĐ1: dữ liệu mẫu tĩnh (lấy từ HTML gốc page2, page3).
-// GĐ2 sẽ thay bằng truy vấn Mongoose + lọc/sắp xếp/phân trang theo query string.
+// Logic cho trang danh sách và chi tiết tin bán / cho thuê (truy vấn MongoDB).
+const Listing = require('../models/listing.model');
+const News = require('../models/news.model');
+const format = require('../helper/format');
+const { paginate } = require('../helper/pagination');
+const { buildListingQuery, PRICE_RANGES, AREA_RANGES, BEDROOMS } = require('../helper/filters');
+const { PROPERTY_TYPES, TYPES_BY_PURPOSE, PROVINCES, provinceByName, DIRECTIONS } = require('../helper/constants');
+const { BASE, CARD_FIELDS, toListingCard, toNewsCard } = require('./mappers');
 
-const unsplash = (id) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=900&q=85`;
+const PAGE_SIZE = 10;
+const ACTIVE = { status: 'active', deleted: { $ne: true } };
 
-const regionOf = (name, slug, count) => ({ name, slug, count });
-
-const SALE = {
-  purpose: 'sale',
-  pageTitle: 'Nhà đất bán trên toàn quốc | Nhà Việt',
-  metaDescription: 'Nhà đất bán trên toàn quốc - Căn hộ, nhà riêng, biệt thự giá tốt cập nhật mỗi ngày.',
-  css: '/css/page2.css',
-  heroClass: '',
-  hero: {
-    eyebrow: 'Khám phá không gian sống lý tưởng',
-    title: 'Nhà đất bán trên toàn quốc',
-    sub: 'Hàng nghìn tin đăng được xác thực, cập nhật mỗi ngày giúp bạn tìm đúng ngôi nhà mong muốn.',
+// Nội dung chữ riêng của từng mục đích (giữ nguyên văn bản của thiết kế gốc)
+const CONFIG = {
+  sale: {
+    purpose: 'sale',
+    pageTitle: 'Nhà đất bán trên toàn quốc | Nhà Việt',
+    metaDescription: 'Nhà đất bán trên toàn quốc - Căn hộ, nhà riêng, biệt thự giá tốt cập nhật mỗi ngày.',
+    css: '/css/page2.css',
+    heroClass: '',
+    hero: { eyebrow: 'Khám phá không gian sống lý tưởng', title: 'Nhà đất bán trên toàn quốc', sub: 'Hàng nghìn tin đăng được xác thực, cập nhật mỗi ngày giúp bạn tìm đúng ngôi nhà mong muốn.' },
+    keywordPlaceholder: 'Tìm theo khu vực, dự án hoặc từ khóa...',
+    typeLabel: 'Loại bất động sản',
+    typeAll: 'Tất cả nhà đất',
+    provinceAll: 'Trên toàn quốc',
+    priceLabel: 'Mức giá',
+    breadcrumbLabel: 'Nhà đất bán',
+    heading: 'Mua bán nhà đất trên toàn quốc',
+    totalSuffix: 'bất động sản đang được rao bán',
+    sortOptions: [{ value: 'newest', label: 'Tin mới nhất' }, { value: 'price-asc', label: 'Giá thấp đến cao' }, { value: 'price-desc', label: 'Giá cao đến thấp' }, { value: 'featured', label: 'Tin nổi bật' }],
+    regionTitle: 'Mua bán nhà đất theo khu vực',
+    newsTitle: 'Tin tức nổi bật',
+    newsLinkText: 'Xem tất cả →',
+    seller: { small: 'Dành cho người bán', title: 'Tiếp cận hàng triệu khách hàng tiềm năng', text: 'Đăng tin nhanh chóng và quản lý hiệu quả ngay hôm nay.', button: 'Đăng tin miễn phí' },
+    emptyText: 'Chưa có tin bán nào phù hợp với bộ lọc của bạn.',
   },
-  searchAction: '/nha-dat-ban',
-  keywordPlaceholder: 'Tìm theo khu vực, dự án hoặc từ khóa...',
-  typeLabel: 'Loại bất động sản',
-  types: ['Tất cả nhà đất', 'Căn hộ chung cư', 'Nhà riêng', 'Biệt thự'],
-  filters: [
-    { name: 'province', label: 'Khu vực', options: ['Trên toàn quốc', 'Hồ Chí Minh', 'Hà Nội'] },
-    { name: 'price', label: 'Mức giá', options: ['Mức giá', 'Dưới 3 tỷ', '3 – 10 tỷ'] },
-    { name: 'area', label: 'Diện tích', options: ['Diện tích', 'Dưới 100 m²', '100 – 300 m²'] },
-    { name: 'bedrooms', label: 'Số phòng ngủ', options: ['Số phòng ngủ', '2 phòng', '3+ phòng'] },
-  ],
-  breadcrumbLabel: 'Nhà đất bán',
-  heading: 'Mua bán nhà đất trên toàn quốc',
-  total: 68239,
-  totalSuffix: 'bất động sản đang được rao bán',
-  sortOptions: ['Tin mới nhất', 'Giá thấp đến cao', 'Tin nổi bật'],
-  loadMoreText: 'Xem thêm bất động sản',
-  loadMoreHref: '/nha-dat-ban?page=2',
-  regionTitle: 'Mua bán nhà đất theo khu vực',
-  regionBase: '/nha-dat-ban',
-  regions: [
-    regionOf('Hồ Chí Minh', 'ho-chi-minh', 24893), regionOf('Hà Nội', 'ha-noi', 19246),
-    regionOf('Đà Nẵng', 'da-nang', 4812), regionOf('Bình Dương', 'binh-duong', 3997),
-    regionOf('Đồng Nai', 'dong-nai', 3245), regionOf('Khánh Hòa', 'khanh-hoa', 2138),
-  ],
-  newsTitle: 'Tin tức nổi bật',
-  newsLinkText: 'Xem tất cả →',
-  news: [
-    'Thị trường bất động sản bước vào chu kỳ mới: Cơ hội nào cho người mua nhà?',
-    'Lãi suất vay mua nhà tháng này tại các ngân hàng có gì thay đổi?',
-    '5 lưu ý pháp lý quan trọng trước khi xuống tiền mua căn hộ',
-    'Những khu vực có tiềm năng tăng giá tốt trong 3 năm tới',
-  ],
-  seller: {
-    small: 'Dành cho người bán',
-    title: 'Tiếp cận hàng triệu khách hàng tiềm năng',
-    text: 'Đăng tin nhanh chóng và quản lý hiệu quả ngay hôm nay.',
-    button: 'Đăng tin miễn phí',
+  rent: {
+    purpose: 'rent',
+    pageTitle: 'Nhà đất cho thuê trên toàn quốc | Nhà Việt',
+    metaDescription: 'Nhà đất cho thuê trên toàn quốc - Căn hộ, nhà nguyên căn, phòng trọ, mặt bằng kinh doanh giá tốt nhất.',
+    css: '/css/page3.css',
+    heroClass: 'rent-hero',
+    hero: { eyebrow: 'Không gian sống tiện nghi, linh hoạt', title: 'Nhà đất cho thuê trên toàn quốc', sub: 'Hàng nghìn tin đăng cho thuê căn hộ, nhà nguyên căn, phòng trọ, mặt bằng kinh doanh giá tốt cập nhật mỗi ngày.' },
+    keywordPlaceholder: 'Tìm theo khu vực, đường, dự án hoặc loại hình cho thuê...',
+    typeLabel: 'Loại bất động sản cho thuê',
+    typeAll: 'Tất cả loại hình',
+    provinceAll: 'Trên toàn quốc',
+    priceLabel: 'Mức giá thuê',
+    breadcrumbLabel: 'Nhà đất cho thuê',
+    heading: 'Cho thuê nhà đất trên toàn quốc',
+    totalSuffix: 'bất động sản đang được cho thuê',
+    sortOptions: [{ value: 'newest', label: 'Tin mới nhất' }, { value: 'price-asc', label: 'Giá thuê: Thấp đến cao' }, { value: 'price-desc', label: 'Giá thuê: Cao đến thấp' }, { value: 'featured', label: 'Tin nổi bật nhất' }],
+    regionTitle: 'Cho thuê nhà đất theo khu vực',
+    newsTitle: 'Cẩm nang người đi thuê',
+    newsLinkText: 'Xem tất cả tin tức →',
+    seller: { small: 'Dành cho chủ nhà & môi giới', title: 'Tiếp cận hàng triệu khách thuê tiềm năng', text: 'Đăng tin cho thuê nhanh chóng, quản lý thông minh và chốt hợp đồng dễ dàng ngay hôm nay.', button: 'Đăng tin cho thuê miễn phí' },
+    emptyText: 'Chưa có tin cho thuê nào phù hợp với bộ lọc của bạn.',
   },
-  listings: [
-    { image: unsplash('photo-1755504370627-f3bc99dcedd5'), alt: 'Biệt thự ven sông hiện đại', label: 'Tin nổi bật', photos: '1 / 8', title: 'Bán biệt thự ven sông Vinhomes Central Park, view trực diện Landmark 81', price: 42e9, area: 320, ppm: '131,25 tr/m²', bedLabel: '5 PN', bathLabel: '6 WC', address: 'Bình Thạnh, Hồ Chí Minh', posted: 'Đăng hôm nay' },
-    { image: unsplash('photo-1764426389351-c41e7d87fd45'), alt: 'Nhà phố thiết kế hiện đại', photos: '1 / 12', title: 'Nhà phố thiết kế hiện đại, 2 mặt thoáng, khu dân cư yên tĩnh', price: 12.8e9, area: 96, ppm: '133,3 tr/m²', bedLabel: '4 PN', bathLabel: '4 WC', address: 'Thủ Đức, Hồ Chí Minh', posted: 'Đăng 2 giờ trước' },
-    { image: unsplash('photo-1643376452268-b78979edbc87'), alt: 'Căn hộ cao cấp', label: 'Tin nổi bật', photos: '1 / 10', title: 'Căn hộ 3 phòng ngủ cao cấp, ban công rộng, full nội thất nhập khẩu', price: 8.5e9, area: 118, ppm: '72 tr/m²', bedLabel: '3 PN', bathLabel: '2 WC', address: 'Nam Từ Liêm, Hà Nội', posted: 'Đăng hôm qua' },
-    { image: unsplash('photo-1702902111874-8181f1e36269'), alt: 'Shophouse mặt tiền đại lộ', photos: '1 / 8', title: 'Shophouse mặt tiền đại lộ, vị trí kinh doanh sầm uất, sổ đỏ lâu dài', price: 25e9, area: 150, ppm: '166,7 tr/m²', bedLabel: '4 PN', bathLabel: '5 WC', address: 'Gia Lâm, Hà Nội', posted: 'Đăng 2 ngày trước' },
-  ],
 };
 
-const RENT = {
-  purpose: 'rent',
-  pageTitle: 'Nhà đất cho thuê trên toàn quốc | Nhà Việt',
-  metaDescription: 'Nhà đất cho thuê trên toàn quốc - Căn hộ, nhà nguyên căn, phòng trọ, mặt bằng kinh doanh giá tốt nhất.',
-  css: '/css/page3.css',
-  heroClass: 'rent-hero',
-  hero: {
-    eyebrow: 'Không gian sống tiện nghi, linh hoạt',
-    title: 'Nhà đất cho thuê trên toàn quốc',
-    sub: 'Hàng nghìn tin đăng cho thuê căn hộ, nhà nguyên căn, phòng trọ, mặt bằng kinh doanh giá tốt cập nhật mỗi ngày.',
-  },
-  searchAction: '/nha-dat-cho-thue',
-  keywordPlaceholder: 'Tìm theo khu vực, đường, dự án hoặc loại hình cho thuê...',
-  typeLabel: 'Loại bất động sản cho thuê',
-  types: ['Tất cả loại hình', 'Căn hộ chung cư', 'Nhà riêng / Nhà nguyên căn', 'Phòng trọ, nhà trọ', 'Mặt bằng kinh doanh', 'Văn phòng', 'Căn hộ dịch vụ, Studio'],
-  filters: [
-    { name: 'province', label: 'Khu vực', options: ['Trên toàn quốc', 'TP. Hồ Chí Minh', 'Hà Nội', 'Đà Nẵng', 'Bình Dương'] },
-    { name: 'price', label: 'Mức giá thuê', options: ['Mức giá thuê', 'Dưới 5 triệu/tháng', '5 – 10 triệu/tháng', '10 – 20 triệu/tháng', '20 – 40 triệu/tháng', 'Trên 40 triệu/tháng'] },
-    { name: 'area', label: 'Diện tích', options: ['Diện tích', 'Dưới 30 m²', '30 – 50 m²', '50 – 80 m²', '80 – 120 m²', 'Trên 120 m²'] },
-    { name: 'bedrooms', label: 'Số phòng ngủ', options: ['Số phòng ngủ', '1 phòng (Studio)', '2 phòng', '3+ phòng'] },
-  ],
-  breadcrumbLabel: 'Nhà đất cho thuê',
-  heading: 'Cho thuê nhà đất trên toàn quốc',
-  total: 42180,
-  totalSuffix: 'bất động sản đang được cho thuê',
-  sortOptions: ['Tin mới nhất', 'Giá thuê: Thấp đến cao', 'Giá thuê: Cao đến thấp', 'Tin nổi bật nhất'],
-  loadMoreText: 'Xem thêm bất động sản cho thuê',
-  loadMoreHref: '/nha-dat-cho-thue?page=2',
-  regionTitle: 'Cho thuê nhà đất theo khu vực',
-  regionBase: '/nha-dat-cho-thue',
-  regions: [
-    regionOf('Hồ Chí Minh', 'ho-chi-minh', 18520), regionOf('Hà Nội', 'ha-noi', 14190),
-    regionOf('Đà Nẵng', 'da-nang', 3420), regionOf('Bình Dương', 'binh-duong', 2870),
-    regionOf('Đồng Nai', 'dong-nai', 1650), regionOf('Khánh Hòa', 'khanh-hoa', 1230),
-  ],
-  newsTitle: 'Cẩm nang người đi thuê',
-  newsLinkText: 'Xem tất cả tin tức →',
-  news: [
-    '5 điều khoản quan trọng trong hợp đồng thuê nhà cần lưu ý kỹ',
-    'Kinh nghiệm kiểm tra hiện trạng thiết bị và công tơ điện nước khi nhận nhà',
-    'Bí quyết thương lượng giá thuê và tiền đặt cọc hợp lý với chủ nhà',
-    'Thủ tục đăng ký tạm trú cho người thuê nhà chuẩn xác và nhanh nhất',
-  ],
-  seller: {
-    small: 'Dành cho chủ nhà & môi giới',
-    title: 'Tiếp cận hàng triệu khách thuê tiềm năng',
-    text: 'Đăng tin cho thuê nhanh chóng, quản lý thông minh và chốt hợp đồng dễ dàng ngay hôm nay.',
-    button: 'Đăng tin cho thuê miễn phí',
-  },
-  listings: [
-    { image: unsplash('photo-1522708323590-d24dbb6b0267'), alt: 'Căn hộ Masteri Thảo Điền view hồ bơi', label: 'Tin nổi bật', photos: '1 / 10', title: 'Cho thuê căn hộ cao cấp Masteri Thảo Điền, full nội thất xịn, view thoáng', price: 18e6, area: 74, ppm: '243.000 đ/m²', bedLabel: '2 PN', bathLabel: '2 WC', address: 'Thảo Điền, TP. Thủ Đức, Hồ Chí Minh', posted: 'Đăng 15 phút trước' },
-    { image: unsplash('photo-1512917774080-9991f1c4c750'), alt: 'Nhà nguyên căn mặt tiền ngõ ô tô', photos: '1 / 14', title: 'Nhà nguyên căn 4 tầng ngõ ô tô tránh, phù hợp vừa ở gia đình vừa làm công ty', price: 26e6, area: 85, ppm: '305.000 đ/m²', bedLabel: '4 PN', bathLabel: '4 WC', address: 'Dịch Vọng Hậu, Cầu Giấy, Hà Nội', posted: 'Đăng 1 giờ trước' },
-    { image: unsplash('photo-1502672260266-1c1ef2d93688'), alt: 'Studio cao cấp ban công thoáng', label: 'Giá tốt', photos: '1 / 8', title: 'Căn hộ dịch vụ Studio ban công rộng, đầy đủ đồ gia dụng, gần ngã tư Hàng Xanh', price: 7.5e6, area: 38, ppm: '197.000 đ/m²', bedLabel: '1 PN', bathLabel: '1 WC', address: 'Phường 25, Bình Thạnh, Hồ Chí Minh', posted: 'Đăng 3 giờ trước' },
-    { image: unsplash('photo-1600585154340-be6161a56a0c'), alt: 'Mặt bằng kinh doanh mặt tiền đường lớn', label: 'Tin nổi bật', photos: '1 / 12', title: 'Cho thuê mặt bằng kinh doanh mặt tiền đường lớn, vỉa hè 6m, thông sàn tiện mở showroom', price: 45e6, area: 120, ppm: '375.000 đ/m²', bedLabel: 'Mặt bằng', bathLabel: '2 WC', address: 'Hải Châu, Đà Nẵng', posted: 'Đăng hôm nay' },
-    { image: unsplash('photo-1560448204-e02f11c3d0e2'), alt: 'Căn hộ Vinhomes Smart City 2PN', photos: '1 / 9', title: 'Căn hộ Vinhomes Smart City 2PN+1 sạch đẹp, view vườn Nhật, miễn phí quản lý', price: 9e6, area: 64, ppm: '140.000 đ/m²', bedLabel: '2 PN', bathLabel: '2 WC', address: 'Tây Mỗ, Nam Từ Liêm, Hà Nội', posted: 'Đăng hôm nay' },
-    { image: unsplash('photo-1600607687939-ce8a6c25118c'), alt: 'Penthouse view sông sang trọng', label: 'VIP', photos: '1 / 16', title: 'Penthouse view sông Sài Gòn đẳng cấp, thiết kế Indochine sang trọng, sân vườn riêng', price: 65e6, area: 210, ppm: '309.000 đ/m²', bedLabel: '3 PN', bathLabel: '4 WC', address: 'An Khánh, TP. Thủ Đức, Hồ Chí Minh', posted: 'Đăng hôm qua' },
-  ],
+// Số tin theo tỉnh (một aggregate, không truy vấn lặp)
+async function regionCounts(purpose, limit = 6) {
+  const rows = await Listing.aggregate([
+    { $match: { purpose, ...ACTIVE } },
+    { $group: { _id: '$address.province', count: { $sum: 1 } } },
+    { $sort: { count: -1, _id: 1 } },
+    { $limit: limit },
+  ]);
+  return rows.map((r) => ({ name: r._id, slug: (provinceByName[r._id] || {}).slug, count: r.count })).filter((r) => r.slug);
+}
+
+// [GET] /nha-dat-ban hoặc /nha-dat-cho-thue
+module.exports.getListingPage = async (purpose, query) => {
+  const cfg = CONFIG[purpose];
+  const { filter, sort, params, sortKey } = buildListingQuery(purpose, query);
+
+  const total = await Listing.countDocuments(filter);
+  const pg = paginate({ page: query.page, limit: PAGE_SIZE, total });
+
+  // Các truy vấn độc lập chạy song song
+  const newsFilter = purpose === 'rent' ? { category: 'CẨM NANG' } : { featured: true };
+  const [items, regions, news] = await Promise.all([
+    Listing.find(filter).sort(sort).skip(pg.skip).limit(PAGE_SIZE).select(CARD_FIELDS).lean(),
+    regionCounts(purpose),
+    News.find({ status: 'published', deleted: { $ne: true }, ...newsFilter }).sort({ publishAt: -1 }).limit(4).select('title slug').lean(),
+  ]);
+
+  return {
+    ...cfg,
+    basePath: BASE[purpose],
+    priceUnit: purpose === 'rent' ? 'per_month' : 'total',
+    listings: items.map(toListingCard),
+    total, pg, params, sortKey,
+    // Dữ liệu cho các ô lọc
+    typeOptions: TYPES_BY_PURPOSE[purpose].map((v) => ({ value: v, label: PROPERTY_TYPES[v] })),
+    provinceOptions: PROVINCES.map((p) => ({ value: p.slug, label: p.name })),
+    priceOptions: PRICE_RANGES[purpose],
+    areaOptions: AREA_RANGES,
+    bedroomOptions: BEDROOMS,
+    regions: regions.map((r) => ({ ...r, url: `${BASE[purpose]}?province=${r.slug}` })),
+    news: news.map((n) => ({ title: n.title, url: `/tin-tuc/${n.slug}` })),
+    hasFilter: Object.keys(params).some((k) => k !== 'sort'),
+  };
 };
 
-const PAGES = { sale: SALE, rent: RENT };
+// [GET] /nha-dat-ban/:slug  (trả null nếu không có hoặc chưa được duyệt)
+module.exports.getListingDetail = async (purpose, slug) => {
+  // findOneAndUpdate: tìm và tăng lượt xem trong 1 truy vấn
+  const l = await Listing.findOneAndUpdate(
+    { slug, purpose, ...ACTIVE },
+    { $inc: { views: 1 } },
+    { returnDocument: 'after' }
+  ).populate('project', 'name slug').lean();
+  if (!l) return null;
 
-// purpose: 'sale' | 'rent'
-module.exports.getListingPage = async (purpose) => {
-  const page = PAGES[purpose];
-  return { ...page, priceUnit: purpose === 'rent' ? 'per_month' : 'total' };
+  const similar = await Listing.find({
+    purpose, ...ACTIVE, _id: { $ne: l._id }, 'address.province': l.address.province,
+  }).sort({ publishAt: -1 }).limit(4).select(CARD_FIELDS).lean();
+
+  const card = toListingCard(l);
+  return {
+    listing: {
+      ...card,
+      code: l.code,
+      description: l.description,
+      images: l.images || [],
+      project: l.project,
+      views: l.views,
+      priceText: format.formatPrice(l.price, l.priceUnit),
+      areaText: format.formatArea(l.area),
+      fullAddress: format.formatFullAddress(l.address),
+      province: l.address.province,
+      direction: l.direction,
+      legal: l.legal,
+      bedrooms: l.bedrooms,
+      bathrooms: l.bathrooms,
+      contactName: l.contact && l.contact.name,
+      phoneMasked: format.maskPhone(l.contact && l.contact.phone),
+      postedAt: format.formatDate(l.publishAt),
+      expiresAt: format.formatDate(l.expiresAt),
+    },
+    similar: similar.map(toListingCard),
+  };
 };
+
+// [GET] /nha-dat-ban/:slug/so-dien-thoai  -> số điện thoại đầy đủ (chỉ trả khi người xem bấm "Hiện số")
+module.exports.getListingPhone = async (purpose, slug) => {
+  const l = await Listing.findOne({ slug, purpose, ...ACTIVE }).select('contact').lean();
+  return l && l.contact ? format.formatPhone(l.contact.phone) : null;
+};
+
+module.exports.DIRECTIONS = DIRECTIONS;

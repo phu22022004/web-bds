@@ -1,0 +1,102 @@
+extends ../../layouts/default
+include ../../mixins/section
+include ../../mixins/mini-cards
+
+//- Chi tiết dự án: /du-an/:slug
+
+block styles
+  link(rel="stylesheet" href="/css/detail.css")
+
+block content
+  main#main.detail-page
+    .detail-container
+      nav.d-breadcrumb(aria-label="Đường dẫn")
+        a(href="/") Trang chủ
+        span ›
+        a(href="/du-an") Dự án
+        span ›
+        span.current= project.name
+
+      .detail-grid
+        .detail-main
+          +section({ tag: "div", class: "gallery", now: true })
+            .gallery-main
+              img#gallery-main(src=project.images[0] srcset=format.imgSrcset(project.images[0], [640, 1000, 1400]) sizes="(max-width: 1024px) 100vw, 836px" alt=project.name width="1200" height="820" fetchpriority="high")
+              if project.tag
+                span.gallery-badge= project.tag
+              span.gallery-count#gallery-count #{project.images.length ? "1 / " + project.images.length : ""}
+            if project.images.length > 1
+              .gallery-thumbs
+                each src, i in project.images
+                  button.thumb(type="button" class=i === 0 ? "active" : null data-src=src data-index=i + 1 aria-label="Xem ảnh " + (i + 1))
+                    img(src=format.imgSized(src, 200) alt="" width="200" height="140" loading="lazy")
+
+          +section({ tag: "div", class: "detail-head", now: true })
+            p.d-eyebrow= project.typeLabel
+            h1= project.name
+            p.d-address
+              svg: use(href="#i-pin")
+              | #{project.fullAddress}
+            .d-price-row
+              span.d-status(class=project.statusClass)= project.statusLabel
+              if project.priceRange
+                strong.d-price= project.priceRange
+            .d-actions
+              button.d-btn#share-btn(type="button") Sao chép liên kết
+              span.d-toast#share-toast(role="status")
+
+          +section({ class: "detail-block" })
+            h2 Thông tin dự án
+            dl.spec-grid
+              div
+                dt Loại hình
+                dd= project.typeLabel
+              div
+                dt Tình trạng
+                dd= project.statusLabel
+              if project.developer
+                div
+                  dt Chủ đầu tư
+                  dd= project.developer
+              if project.areaRange
+                div
+                  dt Diện tích căn
+                  dd= project.areaRange
+              if project.priceRange
+                div
+                  dt Mức giá
+                  dd= project.priceRange
+              div
+                dt Lượt xem
+                dd= format.formatNumber(project.views)
+
+          +section({ class: "detail-block" })
+            h2 Giới thiệu
+            div.d-description= project.description
+
+          if listings.length
+            +section({ class: "detail-block" })
+              h2 Tin đăng thuộc dự án
+              .mini-grid(data-reveal-stagger)
+                each l in listings
+                  +miniListing(l)
+
+        aside.detail-side
+          +section({ tag: "div", class: "contact-card", now: true })
+            .contact-head
+              span.contact-avatar NV
+              div
+                small Tìm hiểu dự án
+                strong Nhà Việt
+            p.contact-note Xem các tin đăng bán và cho thuê thuộc dự án này hoặc tìm trong cùng khu vực.
+            a.d-btn.primary(href="/nha-dat-ban?province=" + (project.provinceSlug || "")) Xem nhà đất bán cùng khu vực
+
+    if related.length
+      +section({ class: "detail-container similar" })
+        h2 Dự án khác tại #{project.province}
+        .mini-grid(data-reveal-stagger)
+          each r in related
+            +miniProject(r)
+
+block scripts
+  script(src="/js/detail.js" defer)

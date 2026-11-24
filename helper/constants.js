@@ -1,0 +1,56 @@
+// Hằng số dùng chung: loại nhà đất, tỉnh thành, trạng thái dự án.
+
+// Loại bất động sản: key lưu trong DB -> nhãn hiển thị
+const PROPERTY_TYPES = {
+  apartment: 'Căn hộ chung cư',
+  house: 'Nhà riêng',
+  villa: 'Biệt thự, liền kề',
+  land: 'Đất nền',
+  shophouse: 'Shophouse, nhà phố thương mại',
+  room: 'Phòng trọ, nhà trọ',
+  office: 'Văn phòng',
+  commercial: 'Mặt bằng kinh doanh',
+  studio: 'Căn hộ dịch vụ, Studio',
+};
+
+// Loại hình hiển thị trong ô lọc theo từng mục đích
+const TYPES_BY_PURPOSE = {
+  sale: ['apartment', 'house', 'villa', 'land', 'shophouse'],
+  rent: ['apartment', 'house', 'room', 'commercial', 'office', 'studio'],
+};
+
+// Tỉnh thành (slug dùng trên URL, name lưu trong DB). image: ảnh ô "theo địa điểm" ở trang chủ.
+const unsplash = (id) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=600&q=80`;
+const PROVINCES = [
+  { slug: 'ha-noi', name: 'Hà Nội', image: unsplash('photo-1583417319070-4a69db38a482') },
+  { slug: 'ho-chi-minh', name: 'Hồ Chí Minh', image: unsplash('photo-1521019795854-14e15f600980') },
+  { slug: 'da-nang', name: 'Đà Nẵng', image: unsplash('photo-1535952548450-d7447587e733') },
+  { slug: 'binh-duong', name: 'Bình Dương', image: unsplash('photo-1689850312463-53e0cf7e1dfa') },
+  { slug: 'dong-nai', name: 'Đồng Nai', image: unsplash('photo-1509030450996-dd1a26dda07a') },
+  { slug: 'hai-phong', name: 'Hải Phòng', image: unsplash('photo-1558156827-5a746940d09f') },
+  { slug: 'khanh-hoa', name: 'Khánh Hòa', image: unsplash('photo-1590855639250-5e9a52395cc9') },
+  { slug: 'long-an', name: 'Long An', image: unsplash('photo-1762792013200-d474b123e1b8') },
+  { slug: 'ha-nam', name: 'Hà Nam', image: unsplash('photo-1586320416601-217f2be29f67') },
+];
+const provinceBySlug = Object.fromEntries(PROVINCES.map((p) => [p.slug, p]));
+const provinceByName = Object.fromEntries(PROVINCES.map((p) => [p.name, p]));
+
+// Trạng thái dự án: key -> [nhãn, class CSS thêm vào .status]
+const PROJECT_STATUS = {
+  selling: ['Đang mở bán', ''],
+  upcoming: ['Sắp mở bán', 'upcoming'],
+  handed_over: ['Đã bàn giao', 'handed-over'],
+};
+
+const PROJECT_TYPES = {
+  apartment: 'Căn hộ chung cư',
+  urban: 'Khu đô thị mới',
+  complex: 'Khu phức hợp',
+};
+
+const DIRECTIONS = ['Đông', 'Tây', 'Nam', 'Bắc', 'Đông Nam', 'Đông Bắc', 'Tây Nam', 'Tây Bắc'];
+
+module.exports = {
+  PROPERTY_TYPES, TYPES_BY_PURPOSE, PROVINCES, provinceBySlug, provinceByName,
+  PROJECT_STATUS, PROJECT_TYPES, DIRECTIONS,
+};

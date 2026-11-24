@@ -1,12 +1,20 @@
 extends ../../layouts/default
 include ../../mixins/section
 include ../../mixins/property-card
+include ../../mixins/pagination
+include ../../mixins/empty-state
 
 //- Dùng chung cho /nha-dat-ban (purpose=sale) và /nha-dat-cho-thue (purpose=rent).
-//- Khác biệt (chữ, lựa chọn lọc, ảnh hero, kiểu tab) nằm trong dữ liệu từ listing.service.js.
+//- Bộ lọc, sắp xếp, trang hiện tại đều nằm trên URL (?province=...&page=2) nên F5 hay chia sẻ link vẫn giữ kết quả.
 
 block styles
   link(rel="stylesheet" href=css)
+
+//- Danh sách <option>: value rỗng = "tất cả"
+mixin options(list, current, allLabel)
+  option(value="" selected=!current)= allLabel
+  each o in list
+    option(value=o.value selected=o.value === current)= o.label
 
 block content
   //- Hero nằm ngoài <main> giống bản gốc
@@ -18,7 +26,7 @@ block content
       span= hero.sub
 
   main#main.container.page-main
-    +section({ tag: "form", class: "search-panel", now: true })(action=searchAction method="get")
+    +section({ tag: "form", class: "search-panel", now: true })(action=basePath method="get")
       .search-tabs
         if purpose === "sale"
           button.active(type="button") Nhà đất bán
@@ -29,21 +37,26 @@ block content
       .search-row
         label.keyword-field
           svg: use(href="#i-search")
-          input(type="search" name="keyword" placeholder=keywordPlaceholder aria-label="Từ khóa")
+          input(type="search" name="keyword" value=params.keyword placeholder=keywordPlaceholder aria-label="Từ khóa" maxlength="80")
         select(name="propertyType" aria-label=typeLabel)
-          each t, i in types
-            option(value=(i === 0 ? "" : t))= t
+          +options(typeOptions, params.propertyType, typeAll)
         button.search-button(type="submit")
           svg: use(href="#i-search")
           | Tìm kiếm
       .filter-row
-        each f in filters
-          select(name=f.name aria-label=f.label)
-            each o, i in f.options
-              option(value=(i === 0 ? "" : o))= o
-        button.more-filter(type="button")
+        select(name="province" aria-label="Khu vực")
+          +options(provinceOptions, params.province, provinceAll)
+        select(name="price" aria-label=priceLabel)
+          +options(priceOptions, params.price, priceLabel)
+        select(name="area" aria-label="Diện tích")
+          +options(areaOptions, params.area, "Diện tích")
+        select(name="bedrooms" aria-label="Số phòng ngủ")
+          +options(bedroomOptions, params.bedrooms, "Số phòng ngủ")
+        a.more-filter(href=basePath)
           svg: use(href="#i-filter")
-          | Lọc thêm
+          | Xóa bộ lọc
+      if params.sort
+        input(type="hidden" name="sort" value=params.sort)
 
     .breadcrumb
       a(href="/") Trang chủ
@@ -56,29 +69,32 @@ block content
           div
             h2= heading
             p Hiện có #[strong #{format.formatNumber(total)}] #{totalSuffix}
-          select(name="sort" aria-label="Sắp xếp")
+          select(name="sort" aria-label="Sắp xếp" data-sort-select)
             each s in sortOptions
-              option= s
-        .property-list(data-reveal-stagger)
-          each item in listings
-            +propertyCard(item, priceUnit)
-        a.load-more(href=loadMoreHref)= loadMoreText
+              option(value=s.value selected=s.value === sortKey)= s.label
+        if listings.length
+          .property-list(data-reveal-stagger)
+            each item in listings
+              +propertyCard(item, priceUnit)
+          +pagination(pg, basePath, params)
+        else
+          +emptyState(emptyText, hasFilter ? [{ href: basePath, label: "Xóa bộ lọc", primary: true }, { href: "/nguoi-ban/dang-tin", label: "Đăng tin ngay" }] : [{ href: "/nguoi-ban/dang-tin", label: "Đăng tin ngay", primary: true }])
 
       aside.sidebar
         +section({ class: "side-card" })
           h3= regionTitle
           .city-list
             each r in regions
-              a(href=regionBase + "?province=" + r.slug)
+              a(href=r.url)
                 strong= r.name
                 span #{format.formatNumber(r.count)} tin
         +section({ class: "side-card" })
           h3= newsTitle
           .news-list
             each n, i in news
-              a(href="/tin-tuc")
+              a(href=n.url)
                 b= (i + 1 < 10 ? "0" : "") + (i + 1)
-                span= n
+                span= n.title
           a.view-all(href="/tin-tuc")= newsLinkText
         +section({ class: "seller-card" })
           small= seller.small
@@ -90,3 +106,4 @@ block content
 
 block scripts
   script(src="/js/search-tabs.js" defer)
+  script(src="/js/list-sort.js" defer)

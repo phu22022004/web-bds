@@ -1,14 +1,40 @@
 // Controller mỏng: đọc request, gọi service, render view. Dùng chung cho tin bán và tin cho thuê.
 const listingService = require('../../services/listing.service');
 
-// [GET] /nha-dat-ban
-module.exports.sale = async (req, res) => {
-  const data = await listingService.getListingPage('sale');
+const renderList = (purpose) => async (req, res) => {
+  const data = await listingService.getListingPage(purpose, req.query);
   res.render('client/pages/listing/index', data);
 };
 
-// [GET] /nha-dat-cho-thue
-module.exports.rent = async (req, res) => {
-  const data = await listingService.getListingPage('rent');
-  res.render('client/pages/listing/index', data);
+const renderDetail = (purpose) => async (req, res, next) => {
+  const data = await listingService.getListingDetail(purpose, req.params.slug);
+  if (!data) return next(); // không có tin hoặc chưa duyệt -> trang 404
+  const l = data.listing;
+  res.render('client/pages/listing/detail', {
+    pageTitle: `${l.title} | Nhà Việt`,
+    metaDescription: `${l.priceText} · ${l.areaText} · ${l.address}`,
+    purpose,
+    basePath: purpose === 'sale' ? '/nha-dat-ban' : '/nha-dat-cho-thue',
+    breadcrumbLabel: purpose === 'sale' ? 'Nhà đất bán' : 'Nhà đất cho thuê',
+    ...data,
+  });
 };
+
+const sendPhone = (purpose) => async (req, res) => {
+  const phone = await listingService.getListingPhone(purpose, req.params.slug);
+  if (!phone) return res.status(404).json({ message: 'Không tìm thấy tin đăng.' });
+  res.json({ phone });
+};
+
+// [GET] /nha-dat-ban
+module.exports.sale = renderList('sale');
+// [GET] /nha-dat-cho-thue
+module.exports.rent = renderList('rent');
+// [GET] /nha-dat-ban/:slug
+module.exports.saleDetail = renderDetail('sale');
+// [GET] /nha-dat-cho-thue/:slug
+module.exports.rentDetail = renderDetail('rent');
+// [GET] /nha-dat-ban/:slug/so-dien-thoai
+module.exports.salePhone = sendPhone('sale');
+// [GET] /nha-dat-cho-thue/:slug/so-dien-thoai
+module.exports.rentPhone = sendPhone('rent');

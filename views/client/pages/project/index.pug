@@ -1,5 +1,7 @@
 extends ../../layouts/default
 include ../../mixins/section
+include ../../mixins/pagination
+include ../../mixins/empty-state
 
 block styles
   link(rel="stylesheet" href="/css/page4.css")
@@ -10,9 +12,12 @@ block shellOpen
 block shellClose
   != '</div>'
 
+mixin options(list, current, allLabel)
+  option(value="" selected=!current)= allLabel
+  each o in list
+    option(value=o.value selected=o.value === current)= o.label
+
 block content
-  //- Nhãn trạng thái dự án: [chữ hiển thị, class thêm]
-  - const STATUS = { selling: ['Đang mở bán', ''], upcoming: ['Sắp mở bán', 'upcoming'], handed_over: ['Đã bàn giao', 'handed-over'] }
   main#main
     +section({ class: "search-hero", now: true, reveal: "fade" })
       .container
@@ -24,7 +29,7 @@ block content
           .search-row
             label.keyword-field
               svg(width="21" height="21" viewBox="0 0 24 24"): circle(cx="11" cy="11" r="7")
-              input(type="search" name="keyword" placeholder="Tìm kiếm dự án theo tên, địa điểm..." aria-label="Từ khóa")
+              input(type="search" name="keyword" value=params.keyword placeholder="Tìm kiếm dự án theo tên, địa điểm..." aria-label="Từ khóa" maxlength="80")
             button.search-button(type="submit" aria-label="Tìm kiếm")
               svg(width="19" height="19" viewBox="0 0 24 24")
                 circle(cx="11" cy="11" r="7")
@@ -34,27 +39,20 @@ block content
             label
               span Khu vực
               select(name="province")
-                option(value="") Toàn quốc
-                option(value="ha-noi") Hà Nội
-                option(value="ho-chi-minh") Hồ Chí Minh
-                option(value="da-nang") Đà Nẵng
+                +options(provinceOptions, params.province, "Toàn quốc")
             label
               span Loại hình
               select(name="type")
-                option(value="") Tất cả loại hình
-                option(value="apartment") Căn hộ chung cư
-                option(value="urban") Khu đô thị mới
-                option(value="complex") Khu phức hợp
+                +options(typeOptions, params.type, "Tất cả loại hình")
             label
               span Trạng thái
               select(name="status")
-                option(value="") Tất cả trạng thái
-                option(value="selling") Đang mở bán
-                option(value="upcoming") Sắp mở bán
-                option(value="handed_over") Đã bàn giao
-            button.more-filter(type="reset")
+                +options(statusOptions, params.status, "Tất cả trạng thái")
+            a.more-filter(href="/du-an")
               svg(width="18" height="18" viewBox="0 0 24 24"): path(d="M4 6h16M7 12h10M10 18h4")
               | Xóa bộ lọc
+          if params.sort
+            input(type="hidden" name="sort" value=params.sort)
 
     .container.content-wrap
       .breadcrumb
@@ -71,39 +69,43 @@ block content
             div Hiện có #[strong #{format.formatNumber(total)}] dự án
             label
               span Sắp xếp:
-              select(name="sort")
-                option Mới nhất
-                option Tên A - Z
-          .project-list(data-reveal-stagger)
-            each p in projects
-              article.project-card
-                .project-image
-                  img(src=p.image alt="Dự án " + p.name width="900" height="620" loading="lazy")
-                  if p.tag
-                    span.project-tag= p.tag
-                  button.save-button(type="button" aria-label="Lưu dự án") ♡
-                .project-info
-                  .card-heading
-                    div
-                      span.project-type= p.type
-                      h2= p.name
-                    span.status(class=STATUS[p.status][1])= STATUS[p.status][0]
-                  .project-location
-                    span ⌖
-                    | #{p.address}
-                  p= p.description
-                  a(href="/du-an") Xem chi tiết
-                    span →
-          a.load-more(href="/du-an?page=2") Xem thêm dự án
+              select(name="sort" data-sort-select)
+                option(value="newest" selected=sortKey === "newest") Mới nhất
+                option(value="name-asc" selected=sortKey === "name-asc") Tên A - Z
+          if projects.length
+            .project-list(data-reveal-stagger)
+              each p in projects
+                article.project-card
+                  .project-image
+                    a(href=p.url tabindex="-1" aria-hidden="true")
+                      img(src=p.image srcset=format.imgSrcset(p.image, [480, 960]) sizes="(max-width: 768px) 100vw, 285px" alt="Dự án " + p.name width="900" height="620" loading="lazy")
+                    if p.tag
+                      span.project-tag= p.tag
+                    button.save-button(type="button" aria-label="Lưu dự án") ♡
+                  .project-info
+                    .card-heading
+                      div
+                        span.project-type= p.typeLabel
+                        h2: a(href=p.url)= p.name
+                      span.status(class=p.statusClass)= p.statusLabel
+                    .project-location
+                      span ⌖
+                      | #{p.address}
+                    p= p.description
+                    a(href=p.url) Xem chi tiết
+                      span →
+            +pagination(pg, "/du-an", params)
+          else
+            +emptyState("Chưa có dự án nào phù hợp với bộ lọc của bạn.", [{ href: "/du-an", label: "Xóa bộ lọc", primary: true }, { href: "/nha-dat-ban", label: "Xem tin nhà đất bán" }])
 
         aside.sidebar
           +section({ tag: "div", class: "sidebar-block" })
             .sidebar-title
               h3 Dự án nổi bật
               a(href="/du-an") Xem tất cả
-            each p in projects.slice(0, featuredCount)
-              a.featured-item(href="/du-an")
-                img(src=p.thumb alt="" width="300" height="220" loading="lazy")
+            each p in featured
+              a.featured-item(href=p.url)
+                img(src=p.image srcset=format.imgSrcset(p.image, [180, 360]) sizes="88px" alt="" width="300" height="220" loading="lazy")
                 div
                   h4= p.name
                   span= p.province
@@ -118,7 +120,8 @@ block content
             span CƠ HỘI ĐẦU TƯ
             h3 Đón đầu xu hướng bất động sản 2025
             p Khám phá các khu vực tiềm năng và dự án đáng chú ý.
-            a(href="/du-an") Khám phá ngay →
+            a(href="/tin-tuc") Khám phá ngay →
 
 block scripts
   script(src="/js/search-tabs.js" defer)
+  script(src="/js/list-sort.js" defer)

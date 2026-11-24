@@ -1,24 +1,62 @@
-// Logic cho trang danh sách dự án. GĐ1: dữ liệu mẫu tĩnh (lấy từ HTML gốc page4).
-// GĐ2 sẽ thay bằng truy vấn Mongoose (Project) + lọc/phân trang.
+// Logic cho trang danh sách và chi tiết dự án (truy vấn MongoDB).
+const Project = require('../models/project.model');
+const Listing = require('../models/listing.model');
+const format = require('../helper/format');
+const { paginate } = require('../helper/pagination');
+const { buildProjectQuery } = require('../helper/filters');
+const { PROVINCES, provinceByName, PROJECT_STATUS, PROJECT_TYPES } = require('../helper/constants');
+const { CARD_FIELDS, toProjectCard, toListingCard } = require('./mappers');
 
-const big = (id) => `https://images.unsplash.com/${id}?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=85&w=900&h=620`;
-const thumb = (id) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=300&q=80`;
+const PAGE_SIZE = 6;
+const NOT_DELETED = { deleted: { $ne: true } };
 
-module.exports.getProjectPage = async () => ({
-  total: 1286,
-  // status: selling (Đang mở bán) | upcoming (Sắp mở bán) | handed_over (Đã bàn giao)
-  projects: [
-    { name: 'The Privé', tag: 'Nổi bật', type: 'Căn hộ chung cư', status: 'selling', address: 'Phường An Phú, TP. Thủ Đức, Hồ Chí Minh', image: big('photo-1768364635394-a3832eb6b815'), thumb: thumb('photo-1768364635394-a3832eb6b815'), province: 'Hồ Chí Minh', description: 'Khu căn hộ cao cấp ven sông sở hữu không gian sống riêng tư, hệ tiện ích khép kín và kết nối thuận tiện đến trung tâm thành phố.' },
-    { name: 'Sun Urban City', tag: 'Mới', type: 'Khu đô thị mới', status: 'selling', address: 'Phường Lam Hạ, TP. Phủ Lý, Hà Nam', image: big('photo-1768364635456-b2b6f11e8013'), thumb: thumb('photo-1768364635456-b2b6f11e8013'), province: 'Hà Nam', description: 'Đại đô thị nghỉ dưỡng quy mô lớn với công viên lễ hội, quảng trường trung tâm và hệ sinh thái tiện ích đa dạng cho mọi thế hệ.' },
-    { name: 'Vinhomes Green City', type: 'Khu đô thị mới', status: 'upcoming', address: 'Thị trấn Hậu Nghĩa, Đức Hòa, Long An', image: big('photo-1768364635906-074df30f5b4c'), thumb: thumb('photo-1768364635906-074df30f5b4c'), province: 'Long An', description: 'Thành phố xanh phía Tây với quy hoạch đồng bộ, kiến tạo chuẩn sống hiện đại trong không gian thiên nhiên rộng mở.' },
-    { name: 'The Global City', type: 'Khu phức hợp', status: 'selling', address: 'Phường An Phú, TP. Thủ Đức, Hồ Chí Minh', image: big('photo-1774516793216-ac0cf37ae405'), province: 'Hồ Chí Minh', description: 'Khu đô thị phức hợp chuẩn quốc tế với kênh đào nhạc nước, dãy nhà phố thương mại và chuỗi tiện ích sôi động.' },
-  ],
-  featuredCount: 3, // 3 dự án đầu hiện ở sidebar "Dự án nổi bật"
-  areas: [
-    { name: 'Hồ Chí Minh', slug: 'ho-chi-minh', count: 1252 },
-    { name: 'Hà Nội', slug: 'ha-noi', count: 986 },
-    { name: 'Bình Dương', slug: 'binh-duong', count: 364 },
-    { name: 'Đồng Nai', slug: 'dong-nai', count: 287 },
-    { name: 'Đà Nẵng', slug: 'da-nang', count: 176 },
-  ],
-});
+// [GET] /du-an
+module.exports.getProjectPage = async (query) => {
+  const { filter, sort, params, sortKey } = buildProjectQuery(query);
+  const total = await Project.countDocuments(filter);
+  const pg = paginate({ page: query.page, limit: PAGE_SIZE, total });
+
+  const [items, featured, areaRows] = await Promise.all([
+    Project.find(filter).sort(sort).skip(pg.skip).limit(PAGE_SIZE).lean(),
+    Project.find({ ...NOT_DELETED, featured: true }).sort({ createdAt: -1 }).limit(3).lean(),
+    Project.aggregate([
+      { $match: NOT_DELETED },
+      { $group: { _id: '$address.province', count: { $sum: 1 } } },
+      { $sort: { count: -1, _id: 1 } },
+      { $limit: 5 },
+    ]),
+  ]);
+
+  return {
+    projects: items.map(toProjectCard),
+    featured: featured.map(toProjectCard),
+    areas: areaRows.map((r) => ({ name: r._id, slug: (provinceByName[r._id] || {}).slug, count: r.count })).filter((r) => r.slug),
+    total, pg, params, sortKey,
+    provinceOptions: PROVINCES.map((p) => ({ value: p.slug, label: p.name })),
+    typeOptions: Object.entries(PROJECT_TYPES).map(([value, label]) => ({ value, label })),
+    statusOptions: Object.entries(PROJECT_STATUS).map(([value, v]) => ({ value, label: v[0] })),
+    hasFilter: Object.keys(params).some((k) => k !== 'sort'),
+  };
+};
+
+// [GET] /du-an/:slug (null nếu không có)
+module.exports.getProjectDetail = async (slug) => {
+  const p = await Project.findOneAndUpdate({ slug, ...NOT_DELETED }, { $inc: { views: 1 } }, { returnDocument: 'after' }).lean();
+  if (!p) return null;
+
+  const [listings, related] = await Promise.all([
+    Listing.find({ project: p._id, status: 'active', ...NOT_DELETED }).sort({ publishAt: -1 }).limit(4).select(CARD_FIELDS).lean(),
+    Project.find({ ...NOT_DELETED, _id: { $ne: p._id }, 'address.province': p.address.province }).sort({ createdAt: -1 }).limit(3).lean(),
+  ]);
+
+  return {
+    project: {
+      ...toProjectCard(p),
+      images: p.images || [],
+      fullAddress: format.formatFullAddress(p.address),
+      views: p.views,
+    },
+    listings: listings.map(toListingCard),
+    related: related.map(toProjectCard),
+  };
+};
