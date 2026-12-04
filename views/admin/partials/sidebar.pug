@@ -1,0 +1,54 @@
+-
+  const perms = (currentAdmin && currentAdmin.role && currentAdmin.role.permissions) || [];
+  const has = (p) => perms.includes(p);
+  const path = currentPath || '';
+  const active = (href) => path.startsWith(href) ? 'active' : null;
+
+aside.admin-sidebar
+  .admin-logo
+    a(href="/admin")
+      svg(width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2")
+        path(d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z")
+        polyline(points="9 22 9 12 15 12 15 22")
+      | Nhà Việt Admin
+  nav.admin-nav
+    a.admin-nav-item(href="/admin" class=path === '/admin' ? 'active' : null)
+      svg: use(href="#i-grid")
+      | Tổng quan
+    if has('listing_view')
+      a.admin-nav-item(href="/admin/tin-dang" class=active('/admin/tin-dang'))
+        svg: use(href="#i-list")
+        span Tin đăng
+        if pendingCount > 0
+          b.admin-badge= pendingCount
+    if has('project_view')
+      a.admin-nav-item(href="/admin/du-an" class=active('/admin/du-an'))
+        svg: use(href="#i-building")
+        | Dự án
+    if has('news_view')
+      a.admin-nav-item(href="/admin/tin-tuc" class=active('/admin/tin-tuc'))
+        svg: use(href="#i-news")
+        | Tin tức
+    if has('user_view')
+      a.admin-nav-item(href="/admin/nguoi-dung" class=active('/admin/nguoi-dung'))
+        svg: use(href="#i-user")
+        | Người dùng
+    if has('account_view')
+      a.admin-nav-item(href="/admin/tai-khoan" class=active('/admin/tai-khoan'))
+        svg: use(href="#i-team")
+        | Tài khoản
+    if has('role_view')
+      a.admin-nav-item(href="/admin/vai-tro" class=active('/admin/vai-tro'))
+        svg: use(href="#i-key")
+        | Vai trò
+  .admin-sidebar-footer
+    .admin-me
+      .admin-avatar= format.initials(currentAdmin.fullName)
+      div
+        p.admin-me-name= currentAdmin.fullName
+        p.admin-me-email= currentAdmin.email
+    form(method="post" action="/admin/dang-xuat")
+      input(type="hidden" name="_csrf" value=csrfToken)
+      button.admin-logout(type="submit")
+        svg: use(href="#i-logout")
+        | Đăng xuất

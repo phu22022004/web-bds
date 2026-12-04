@@ -9,6 +9,7 @@ const flash = require('connect-flash');
 
 const clientRoutes = require('./routes/client/index.route');
 const sellerRoutes = require('./routes/seller/index.route');
+const adminRoutes  = require('./routes/admin/index.route');
 const system = require('./config/system');
 const sellerService = require('./services/seller.service');
 const commonMiddleware = require('./middlewares/client/common.middleware');
@@ -61,8 +62,14 @@ app.use(
 
 // File tĩnh (css, js, ảnh, favicon) nằm trong public/ — đặt TRƯỚC session để tải file tĩnh không tạo session
 app.use(express.static(path.join(__dirname, 'public')));
+// TinyMCE self-hosted: serve từ node_modules/tinymce tại /tinymce/
+app.use('/tinymce', express.static(path.join(__dirname, 'node_modules', 'tinymce')));
 
 app.use(cookieParser());
+// Admin cần body limit lớn hơn (500kb) cho TinyMCE HTML; đặt TRƯỚC global (20kb)
+// body-parser bỏ qua request đã được parse (req._body === true), không parse 2 lần
+app.use('/admin', express.urlencoded({ extended: false, limit: '500kb' }));
+app.use('/admin', express.json({ limit: '500kb' }));
 app.use(express.urlencoded({ extended: false, limit: '20kb' }));
 app.use(express.json({ limit: '20kb' }));
 app.use(methodOverride('_method')); // form HTML chỉ có GET/POST: ?_method=PATCH|DELETE để dùng các method khác
@@ -73,6 +80,7 @@ app.use(sessionSave); // lưu session xong rồi mới redirect (tránh mất th
 app.use(loadUser);
 app.use(commonMiddleware);
 app.use(csrf); // sau commonMiddleware để trang lỗi 403 vẫn có menu
+app.use(system.prefixAdmin,  adminRoutes);  // admin: /admin/*
 app.use(system.prefixSeller, sellerRoutes); // kênh người bán: /nguoi-ban/*
 app.use('/', clientRoutes);
 

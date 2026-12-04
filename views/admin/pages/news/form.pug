@@ -1,0 +1,117 @@
+extends ../../layouts/default
+
+block styles
+  //- TinyMCE tự host qua npm, không cần CDN → không phá CSP
+  script(src="/tinymce/tinymce.min.js")
+
+block content
+  form.admin-form(
+    method="post"
+    action=isCreate ? '/admin/tin-tuc' : '/admin/tin-tuc/' + news._id + '?_method=PATCH'
+    enctype="multipart/form-data"
+    novalidate
+  )
+    input(type="hidden" name="_csrf" value=csrfToken)
+
+    .admin-form-grid
+      .admin-form-main
+        .af
+          label(for="title") Tiêu đề *
+          input#title(type="text" name="title" value=news.title || '' maxlength="300" class=errors.title ? 'error' : null autofocus)
+          if errors.title
+            small.field-error= errors.title
+
+        .af
+          label(for="summary") Tóm tắt
+          textarea#summary(name="summary" rows="3" maxlength="500")= news.summary || ''
+
+        .af
+          label(for="content") Nội dung *
+          textarea#content(name="content" class=errors.content ? 'error' : null)= news.content || ''
+          if errors.content
+            small.field-error= errors.content
+
+      .admin-form-side
+        .admin-form-section
+          h2.admin-section-title Cài đặt
+          .af
+            label(for="category") Chuyên mục
+            select#category(name="category")
+              each cat in categories
+                option(value=cat selected=(news.category || 'TIN THỊ TRƯỜNG') === cat)= cat
+          .af-row
+            .af
+              label(for="status") Trạng thái
+              select#status(name="status")
+                option(value="published" selected=(news.status || 'published') === 'published') Đã đăng
+                option(value="draft" selected=news.status === 'draft') Nháp
+            .af
+              label(for="readMinutes") Thời gian đọc (phút)
+              input#readMinutes(type="number" name="readMinutes" value=news.readMinutes || 5 min="1" max="60")
+          .af
+            label(for="publishAt") Ngày đăng
+            input#publishAt(
+              type="date" name="publishAt"
+              value=news.publishAt ? new Date(news.publishAt).toISOString().slice(0,10) : new Date().toISOString().slice(0,10)
+            )
+          .af.af-check
+            label
+              input(type="checkbox" name="featured" value="1" checked=news.featured)
+              | Bài nổi bật
+
+        .admin-form-section
+          h2.admin-section-title Ảnh đại diện
+          if news.thumbnail && !errors.thumbnail
+            .admin-current-thumb
+              img(src=format.imgSized(news.thumbnail, 160) alt="" width="160" height="110" loading="lazy")
+              small Ảnh hiện tại
+          label.admin-upload-btn
+            svg: use(href="#i-upload")
+            | Chọn ảnh
+            input#thumbInput(type="file" name="image" accept="image/jpeg,image/png,image/webp" style="display:none")
+          div#thumbPreview
+
+    .admin-form-footer
+      a.btn.btn-ghost(href="/admin/tin-tuc") Hủy
+      button.btn.btn-primary(type="submit")= isCreate ? 'Thêm tin tức' : 'Lưu thay đổi'
+
+block scripts
+  script.
+    document.addEventListener('DOMContentLoaded', () => {
+      const csrf = document.querySelector('meta[name="csrf-token"]').content;
+      // Khởi tạo TinyMCE Community Edition (self-hosted, không cần API key Cloud)
+      tinymce.init({
+        selector: '#content',
+        language: 'vi',
+        plugins: 'lists link image table code wordcount',
+        toolbar: 'undo redo | styles | bold italic underline | alignleft aligncenter alignright | bullist numlist | link image | code',
+        height: 400,
+        license_key: 'gpl',
+        // Cho phép upload ảnh vào TinyMCE qua endpoint admin
+        images_upload_url: '/admin/anh',
+        images_upload_credentials: false,
+        images_upload_handler: (blobInfo, progress) => new Promise((resolve, reject) => {
+          const fd = new FormData();
+          fd.append('image', blobInfo.blob(), blobInfo.filename());
+          fetch('/admin/anh', {
+            method: 'POST', headers: { 'X-CSRF-Token': csrf }, body: fd,
+          }).then(r => r.json()).then(d => d.location ? resolve(d.location) : reject('Upload thất bại')).catch(() => reject('Upload thất bại'));
+        }),
+        setup: (editor) => {
+          // Đồng bộ nội dung vào textarea trước khi submit form
+          editor.on('change', () => editor.save());
+        },
+      });
+
+      // Preview ảnh đại diện
+      document.getElementById('thumbInput').addEventListener('change', (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          document.getElementById('thumbPreview').innerHTML =
+            '<img src="' + ev.target.result + '" width="160" height="110" alt="Preview" style="margin-top:8px;border-radius:4px;">';
+        };
+        reader.readAsDataURL(f);
+      });
+    });

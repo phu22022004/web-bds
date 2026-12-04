@@ -1,0 +1,126 @@
+extends ../../layouts/default
+
+block content
+  form.admin-form(
+    method="post"
+    action=isCreate ? '/admin/du-an' : '/admin/du-an/' + project._id + '?_method=PATCH'
+    enctype="multipart/form-data"
+    novalidate
+  )
+    input(type="hidden" name="_csrf" value=csrfToken)
+    input#keptImages(type="hidden" name="keptImages" value=JSON.stringify(project.images || []))
+    input#removedImages(type="hidden" name="removedImages" value="[]")
+
+    .admin-form-grid
+      .admin-form-main
+        .admin-form-section
+          h2.admin-section-title Thông tin cơ bản
+          .af
+            label(for="name") Tên dự án *
+            input#name(type="text" name="name" value=project.name || '' maxlength="200" class=errors.name ? 'error' : null)
+            if errors.name
+              small.field-error= errors.name
+          .af
+            label(for="developer") Chủ đầu tư
+            input#developer(type="text" name="developer" value=project.developer || '' maxlength="100")
+          .af-row
+            .af
+              label(for="type") Loại hình
+              select#type(name="type")
+                each opt in typeOptions
+                  option(value=opt.value selected=((project.type || 'apartment') === opt.value))= opt.label
+            .af
+              label(for="status") Trạng thái
+              select#status(name="status")
+                each opt in statusOptions
+                  option(value=opt.value selected=((project.status || 'selling') === opt.value))= opt.label
+          .af-row
+            .af
+              label(for="tag") Nhãn (badge)
+              input#tag(type="text" name="tag" value=project.tag || '' maxlength="20" placeholder="Nổi bật, Mới...")
+            .af.af-check
+              label
+                input(type="checkbox" name="featured" value="1" checked=project.featured)
+                | Dự án nổi bật
+
+        .admin-form-section
+          h2.admin-section-title Địa chỉ
+          .af-row
+            .af
+              label(for="province") Tỉnh / Thành phố
+              input#province(type="text" name="province" value=(project.address && project.address.province) || '' maxlength="50")
+            .af
+              label(for="district") Quận / Huyện
+              input#district(type="text" name="district" value=(project.address && project.address.district) || '' maxlength="50")
+          .af-row
+            .af
+              label(for="ward") Phường / Xã
+              input#ward(type="text" name="ward" value=(project.address && project.address.ward) || '' maxlength="50")
+            .af
+              label(for="street") Đường / Phố
+              input#street(type="text" name="street" value=(project.address && project.address.street) || '' maxlength="100")
+
+        .admin-form-section
+          h2.admin-section-title Thông tin chi tiết
+          .af-row
+            .af
+              label(for="areaRange") Diện tích
+              input#areaRange(type="text" name="areaRange" value=project.areaRange || '' placeholder="45 – 120 m²")
+            .af
+              label(for="priceRange") Mức giá
+              input#priceRange(type="text" name="priceRange" value=project.priceRange || '' placeholder="Từ 3,2 tỷ")
+          .af
+            label(for="description") Mô tả
+            textarea#description(name="description" rows="5")= project.description || ''
+
+      .admin-form-side
+        .admin-form-section
+          h2.admin-section-title Ảnh dự án
+          .admin-image-list#adminImageList
+            each src in (project.images || [])
+              .admin-image-item(data-src=src)
+                img(src=format.imgSized(src, 120) alt="" width="120" height="90" loading="lazy")
+                button.admin-image-remove(type="button" aria-label="Xóa ảnh") ×
+          label.admin-upload-btn
+            svg: use(href="#i-upload")
+            | Thêm ảnh
+            input#projectImages(type="file" name="images" multiple accept="image/jpeg,image/png,image/webp" style="display:none")
+          small.admin-hint Tối đa 10 ảnh, mỗi ảnh ≤ 5MB
+
+    .admin-form-footer
+      a.btn.btn-ghost(href="/admin/du-an") Hủy
+      button.btn.btn-primary(type="submit")= isCreate ? 'Thêm dự án' : 'Lưu thay đổi'
+
+block scripts
+  script.
+    document.addEventListener('DOMContentLoaded', () => {
+      const list = document.getElementById('adminImageList');
+      const keptInput = document.getElementById('keptImages');
+      const removedInput = document.getElementById('removedImages');
+      let kept = JSON.parse(keptInput.value);
+      let removed = [];
+
+      list.addEventListener('click', (e) => {
+        const btn = e.target.closest('.admin-image-remove');
+        if (!btn) return;
+        const item = btn.closest('.admin-image-item');
+        const src = item.dataset.src;
+        if (src) { kept = kept.filter(u => u !== src); removed.push(src); }
+        keptInput.value = JSON.stringify(kept);
+        removedInput.value = JSON.stringify(removed);
+        item.remove();
+      });
+
+      document.getElementById('projectImages').addEventListener('change', (e) => {
+        Array.from(e.target.files).forEach(f => {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const div = document.createElement('div');
+            div.className = 'admin-image-item admin-image-new';
+            div.innerHTML = '<img src="' + ev.target.result + '" width="120" height="90" loading="lazy"><button class="admin-image-remove" type="button" aria-label="Xóa ảnh">×</button>';
+            list.appendChild(div);
+          };
+          reader.readAsDataURL(f);
+        });
+      });
+    });

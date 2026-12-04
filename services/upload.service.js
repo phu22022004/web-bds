@@ -28,21 +28,25 @@ function publicIdFromUrl(url) {
   return m ? m[1] : null;
 }
 
-// Upload 1 buffer lên Cloudinary, trả về secure_url
-function uploadBuffer(buffer, userId) {
+// Upload 1 buffer lên Cloudinary vào thư mục bất kỳ, trả về secure_url
+function uploadToFolder(buffer, folder) {
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
       {
-        folder: `nhaviet/listings/${userId}`,
+        folder,
         resource_type: 'image',
         allowed_formats: ['jpg', 'jpeg', 'png', 'webp'],
-        // Giới hạn cạnh dài 1800px khi lưu để nhẹ và nhanh (không phóng to ảnh nhỏ)
         transformation: [{ width: 1800, height: 1800, crop: 'limit' }],
       },
       (err, result) => (err ? reject(err) : resolve(result.secure_url))
     );
     stream.end(buffer);
   });
+}
+
+// Upload ảnh tin đăng (nhaviet/listings/<userId>/)
+function uploadBuffer(buffer, userId) {
+  return uploadToFolder(buffer, `nhaviet/listings/${userId}`);
 }
 
 // Xóa ảnh khỏi Cloudinary (không báo lỗi nếu thất bại: chỉ ghi log phía server)
@@ -55,4 +59,4 @@ async function removeImages(urls) {
   );
 }
 
-module.exports = { detectImageType, isOwnImageUrl, publicIdFromUrl, uploadBuffer, removeImages };
+module.exports = { detectImageType, isOwnImageUrl, publicIdFromUrl, uploadBuffer, uploadToFolder, removeImages };

@@ -1,0 +1,50 @@
+extends ../../layouts/default
+include ../../../client/mixins/pagination
+
+block content
+  .admin-toolbar
+    form.admin-search(action="/admin/tin-tuc" method="get" role="search")
+      input(type="hidden" name="status" value=statusFilter)
+      input(type="search" name="q" value=q placeholder="Tìm theo tiêu đề, chuyên mục" maxlength="80")
+      button(type="submit") Tìm
+    .admin-toolbar-right
+      a.btn.btn-primary(href="/admin/tin-tuc/them")
+        svg: use(href="#i-plus")
+        | Thêm tin tức
+
+  if rows.length
+    table.admin-table
+      thead
+        tr
+          th Tin tức
+          th Chuyên mục
+          th Trạng thái
+          th Ngày đăng
+          th Thao tác
+      tbody
+        each row in rows
+          tr
+            td
+              .admin-listing-cell
+                if row.thumbnail
+                  img.admin-thumb(src=format.imgSized(row.thumbnail, 60) alt="" width="60" height="45" loading="lazy")
+                a.admin-link(href="/admin/tin-tuc/" + row.id + "/sua")= row.title
+            td= row.category
+            td
+              span(class="admin-badge badge-" + row.status)= row.status === 'published' ? 'Đã đăng' : 'Nháp'
+            td= row.publishAt ? new Date(row.publishAt).toLocaleDateString('vi-VN') : '—'
+            td
+              .admin-row-actions
+                a.btn.btn-sm.btn-ghost(href="/admin/tin-tuc/" + row.id + "/sua") Sửa
+                a.btn.btn-sm.btn-ghost(href="/tin-tuc/" + row.slug target="_blank") Xem
+                button.btn.btn-sm.btn-danger(
+                  type="button"
+                  data-confirm-title="Xóa tin tức?"
+                  data-confirm-body="Thao tác này không thể hoàn tác."
+                  data-confirm-action="/admin/tin-tuc/" + row.id
+                  data-confirm-method="DELETE"
+                ) Xóa
+  else
+    .admin-empty Chưa có tin tức nào.
+
+  +pagination(pg, '/admin/tin-tuc', {q: q, status: statusFilter !== 'all' ? statusFilter : ''})

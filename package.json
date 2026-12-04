@@ -12,7 +12,9 @@
     "check:ui": "node scripts/check-ui.js",
     "approve": "node scripts/approve-listing.js",
     "test:seller": "node scripts/test-seller.js",
-    "test:seller-ui": "node scripts/test-seller-ui.js"
+    "test:seller-ui": "node scripts/test-seller-ui.js",
+    "test:admin": "node scripts/test-admin.js",
+    "create:admin": "node scripts/create-admin.js"
   },
   "license": "ISC",
   "dependencies": {
@@ -32,7 +34,8 @@
     "multer": "^2.5.0",
     "nodemailer": "^10.6.1",
     "pug": "^3.0.4",
-    "sanitize-html": "^2.18.2"
+    "sanitize-html": "^2.18.2",
+    "tinymce": "^8.11.1"
   },
   "devDependencies": {
     "nodemon": "^3.1.14",

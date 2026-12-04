@@ -21,6 +21,8 @@ const ROUTES = {
   rent: { pug: '/nha-dat-cho-thue', html: '/html/page3.html' },
   project: { pug: '/du-an', html: '/html/page4.html' },
   news: { pug: '/tin-tuc', html: '/html/page5.html' },
+  // Admin pages (trang công khai, không cần đăng nhập để chụp layout)
+  'admin-login': { pug: '/admin/dang-nhap' },
 };
 const VIEWPORTS = {
   desktop: { width: 1440, height: 900 },

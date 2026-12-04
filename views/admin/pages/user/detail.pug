@@ -1,0 +1,28 @@
+extends ../../layouts/default
+
+block content
+  .admin-detail-wrap
+    .admin-detail-actions
+      a.btn.btn-ghost(href="/admin/nguoi-dung") ← Quay lại
+    .admin-info-box
+      h2= user.fullName
+      table.admin-info-table
+        tr
+          th Email
+          td= user.email
+        tr
+          th SĐT
+          td= user.phone
+        tr
+          th Loại
+          td= user.accountType === 'agent' ? 'Môi giới / Chủ nhà' : 'Người tìm nhà'
+        tr
+          th Trạng thái
+          td
+            span(class="admin-badge badge-" + user.status)= user.status === 'active' ? 'Hoạt động' : 'Đã khóa'
+        tr
+          th Đăng ký
+          td= user.createdAt ? new Date(user.createdAt).toLocaleDateString('vi-VN') : '—'
+        tr
+          th Đăng nhập gần nhất
+          td= user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleDateString('vi-VN') : 'Chưa đăng nhập'

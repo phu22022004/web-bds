@@ -31,3 +31,5 @@ module.exports.upload = make(10, 30, 'Bạn tải ảnh quá nhanh', 'Vui lòng 
 module.exports.lead = make(60, 5, 'Bạn gửi yêu cầu liên hệ quá nhiều lần', 'Vui lòng thử lại sau 1 giờ.');
 // Đổi mật khẩu khi đã đăng nhập: tối đa 5 lần / 15 phút / IP
 module.exports.password = make(15, 5, 'Bạn đổi mật khẩu quá nhiều lần', 'Vui lòng thử lại sau 15 phút.');
+// Đăng nhập admin: tối đa 10 lần / 15 phút / IP
+module.exports.adminLogin = make(15, 10, 'Bạn thử đăng nhập quá nhiều lần', 'Vui lòng thử lại sau 15 phút.');

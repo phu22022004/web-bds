@@ -1,0 +1,12 @@
+//- Modal xác nhận xóa / thao tác không hoàn tác được.
+//- Dùng: button(data-confirm-title="Xóa tin?" data-confirm-action="/admin/du-an/ID?_method=DELETE" data-confirm-method="DELETE")
+#adminConfirmModal.admin-modal(role="dialog" aria-modal="true" aria-labelledby="adminConfirmTitle" hidden)
+  .admin-modal-box
+    p#adminConfirmTitle.admin-modal-title Bạn có chắc không?
+    p#adminConfirmBody.admin-modal-body
+    .admin-modal-actions
+      button#adminConfirmOk.btn.btn-danger(type="button") Xác nhận
+      button#adminConfirmCancel.btn.btn-ghost(type="button") Hủy
+  form#adminConfirmForm(method="post" style="display:none")
+    input(type="hidden" name="_csrf" value=csrfToken)
+    input#adminConfirmMethod(type="hidden" name="_method" value="DELETE")

@@ -1,0 +1,35 @@
+extends ../../layouts/default
+
+block content
+  .admin-toolbar
+    h2 Danh sách vai trò
+    .admin-toolbar-right
+      a.btn.btn-primary(href="/admin/vai-tro/them")
+        svg: use(href="#i-plus")
+        | Thêm vai trò
+
+  if rows.length
+    table.admin-table
+      thead
+        tr
+          th Tên vai trò
+          th Số quyền
+          th Thao tác
+      tbody
+        each row in rows
+          tr
+            td
+              strong= row.title
+            td= (row.permissions || []).length
+            td
+              .admin-row-actions
+                a.btn.btn-sm.btn-ghost(href="/admin/vai-tro/" + row._id.toString() + "/sua") Sửa
+                button.btn.btn-sm.btn-danger(
+                  type="button"
+                  data-confirm-title="Xóa vai trò?"
+                  data-confirm-body="Nếu còn tài khoản dùng vai trò này, xóa sẽ thất bại."
+                  data-confirm-action="/admin/vai-tro/" + row._id.toString()
+                  data-confirm-method="DELETE"
+                ) Xóa
+  else
+    .admin-empty Chưa có vai trò nào. Thêm vai trò để phân quyền cho tài khoản admin.

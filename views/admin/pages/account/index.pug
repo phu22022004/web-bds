@@ -1,0 +1,48 @@
+extends ../../layouts/default
+include ../../../client/mixins/pagination
+
+block content
+  .admin-toolbar
+    form.admin-search(action="/admin/tai-khoan" method="get" role="search")
+      input(type="search" name="q" value=q placeholder="Tìm theo tên hoặc email" maxlength="80")
+      button(type="submit") Tìm
+    .admin-toolbar-right
+      a.btn.btn-primary(href="/admin/tai-khoan/them")
+        svg: use(href="#i-plus")
+        | Thêm tài khoản
+
+  if rows.length
+    table.admin-table
+      thead
+        tr
+          th Tài khoản
+          th Vai trò
+          th Trạng thái
+          th Đăng nhập gần nhất
+          th Thao tác
+      tbody
+        each row in rows
+          tr
+            td
+              strong= row.fullName
+              br
+              small= row.email
+            td= row.role ? row.role.title : '—'
+            td
+              span(class="admin-badge badge-" + row.status)= row.status === 'active' ? 'Hoạt động' : 'Đã khóa'
+            td= row.lastLoginAt ? new Date(row.lastLoginAt).toLocaleDateString('vi-VN') : '—'
+            td
+              .admin-row-actions
+                a.btn.btn-sm.btn-ghost(href="/admin/tai-khoan/" + row._id.toString() + "/sua") Sửa
+                if currentAdmin._id.toString() !== row._id.toString()
+                  button.btn.btn-sm.btn-danger(
+                    type="button"
+                    data-confirm-title="Xóa tài khoản?"
+                    data-confirm-body="Thao tác này không thể hoàn tác."
+                    data-confirm-action="/admin/tai-khoan/" + row._id.toString()
+                    data-confirm-method="DELETE"
+                  ) Xóa
+  else
+    .admin-empty Chưa có tài khoản nào.
+
+  +pagination(pg, '/admin/tai-khoan', {q: q, status: statusFilter !== 'all' ? statusFilter : ''})
