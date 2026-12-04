@@ -97,10 +97,19 @@ app.use((req, res) => {
 // 500: lỗi không lường trước. Không hiện chi tiết kỹ thuật cho người dùng, chỉ log ở server.
 // Express 5 tự chuyển lỗi của handler async vào đây.
 app.use((err, req, res, next) => {
+  // CastError: ObjectId không hợp lệ trong param → xem như 404 (ví dụ /tin/abc-sai)
+  if (err.name === 'CastError' && err.kind === 'ObjectId') {
+    return res.status(404).render('client/pages/errors/error', {
+      pageTitle: 'Không tìm thấy trang | Nhà Việt',
+      status: 404,
+      heading: 'Không tìm thấy trang',
+      message: 'Trang bạn tìm có thể đã bị xóa hoặc đường dẫn chưa đúng.',
+    });
+  }
   console.error('[Lỗi server]', err.message);
-  res.status(500).render('client/pages/errors/error', {
+  res.status(err.status || 500).render('client/pages/errors/error', {
     pageTitle: 'Có lỗi xảy ra | Nhà Việt',
-    status: 500,
+    status: err.status || 500,
     heading: 'Có lỗi xảy ra',
     message: 'Hệ thống đang gặp sự cố. Bạn vui lòng thử lại sau ít phút.',
   });

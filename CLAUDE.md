@@ -326,7 +326,7 @@ Chỉ làm khi chủ dự án yêu cầu rõ: thanh toán, ví, nạp tiền, g�
 - [x] **GĐ3. Tài khoản:** đăng ký, đăng nhập (bcrypt, session lưu ở Mongo), đăng xuất, phân loại tài khoản, quên mật khẩu bằng OTP qua email, lưu tin yêu thích.
 - [x] **GĐ4. Kênh người bán:** đăng tin nhiều bước, quản lý tin theo tab trạng thái, sửa, ẩn, gia hạn, xóa mềm, tổng quan; giao diện mobile-first như mục 7.6.
 - [x] **GĐ5. Admin:** đăng nhập admin, phân quyền theo Role, duyệt hoặc từ chối tin (kèm lý do), CRUD dự án, tin tức, người dùng, upload Cloudinary.
-- [ ] **GĐ6. Hoàn thiện:** validate đầu vào, xử lý lỗi, trang 404, responsive, README (tính năng, sơ đồ kiến trúc, cách chạy, ảnh chụp), `.env.example`.
+- [x] **GĐ6. Hoàn thiện:** validate đầu vào, xử lý lỗi, trang 404, responsive, README (tính năng, sơ đồ kiến trúc, cách chạy, ảnh chụp), `.env.example`.
 
 Khi xong một giai đoạn, đánh dấu `[x]` ở trên và ghi một dòng ngắn vào mục 13.
 
@@ -357,3 +357,4 @@ Khi xong một giai đoạn, đánh dấu `[x]` ở trên và ghi một dòng ng
 - 2026-11-24: GĐ3 xong (đăng ký/đăng nhập bcrypt, session lưu Mongo, đăng xuất, quên mật khẩu OTP qua email, tin đã lưu, helmet+CSP, CSRF, rate-limit). npm run test:auth: 81/81 đạt. Lighthouse mobile: A11y 100, BP 100, Perf 82–99. Chưa kiểm tra gửi email OTP thật (mới xác thực SMTP).
 - 2026-11-24: GĐ4 xong (kênh người bán mobile-first: tổng quan, quản lý tin 8 tab có đếm, đăng/sửa tin 5 bước + upload Cloudinary, ẩn/hiện/gia hạn/xóa mềm có modal xác nhận, khách hàng (Lead), tài khoản; kiểm tra quyền sở hữu mọi route). npm run test:seller: 137/137, test:auth: 81/81, test:seller-ui: 62/62. Lighthouse mobile: A11y 98–100, BP 100, Perf 97–99. Tạm thời duyệt tin bằng npm run approve (GĐ5 thay bằng admin).
 - 2026-12-04: GĐ5 xong (admin panel: đăng nhập + session riêng adminId, Role + Account model + 12 permission keys, RBAC checkPermission middleware, CRUD dự án/tin tức/người dùng/tài khoản/vai trò, duyệt/từ chối tin có lý do, TinyMCE self-hosted + sanitize-html, upload Cloudinary nhaviet/projects|news|admin, body limit 500kb cho admin, CSRF bảo vệ mọi form, rate-limit đăng nhập). npm run test:admin: 30/30 đạt. Trang đăng nhập admin: title OK, form đúng, không dead link. Chạy: node scripts/create-admin.js để tạo tài khoản đầu tiên.
+- 2026-12-04: GĐ6 xong (validate server+client đã có từ GĐ3–5, CastError → 404, .env.example đầy đủ với NODE_ENV + ADMIN_TEST_*, responsive mobile 390px OK trên tất cả trang, README.md viết đầy đủ: tính năng, tech stack, kiến trúc, hướng dẫn chạy, điểm nổi bật CV). Tất cả test giữ nguyên: test:auth 81/81, test:seller 137/137, test:seller-ui 62/62, test:admin 30/30. Dự án hoàn thành.
