@@ -1,0 +1,31 @@
+extends ../../layouts/default
+include ../../../client/mixins/section
+include ../../../client/mixins/pagination
+include ../../../client/mixins/empty-state
+
+//- Khách hàng: yêu cầu liên hệ gửi từ trang chi tiết tin của bạn
+
+block content
+  if rows.length
+    +section({ tag: "div", class: "lead-list", reveal: "fade", now: true })
+      each r in rows
+        article.lead-card(class=r.status === "new" ? "is-new" : null)
+          .lead-head
+            strong= r.name
+            span.s-badge(class=r.status === "new" ? "tone-warning" : "tone-success")= r.status === "new" ? "Mới" : "Đã liên hệ"
+          a.lead-phone(href="tel:" + r.phone.replace(/\s/g, ""))
+            svg: use(href="#i-phone")
+            | #{r.phone}
+          if r.message
+            p.lead-message= r.message
+          p.lead-meta Quan tâm: #{r.listingTitle}
+            if r.listingCode
+              |  (#{r.listingCode})
+            |  · #{r.when}
+          if r.status === "new"
+            form(method="post" action=sellerPrefix + "/khach-hang/" + r.id + "?_method=PATCH")
+              input(type="hidden" name="_csrf" value=csrfToken)
+              button.btn.ghost(type="submit") Đánh dấu đã liên hệ
+    +pagination(pg, sellerPrefix + "/khach-hang", {})
+  else
+    +emptyState("Chưa có khách nào gửi yêu cầu liên hệ. Khi có người quan tâm tin của bạn, thông tin sẽ hiện ở đây.", [{ href: sellerPrefix + "/dang-tin", label: "Đăng tin ngay", primary: true }, { href: sellerPrefix + "/tin-dang", label: "Xem tin của tôi" }])

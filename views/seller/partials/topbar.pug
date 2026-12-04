@@ -1,0 +1,10 @@
+//- Thanh tiêu đề trang: tiêu đề + chuông thông báo có badge số (tin bị từ chối + tin sắp hết hạn)
+- const bellTab = sellerBadges.rejected ? "rejected" : sellerBadges.expiring ? "expiring" : "all"
+header.seller-topbar
+  h1= title
+  .topbar-actions
+    a.topbar-home(href="/") Về trang chủ
+    a.bell(href=sellerPrefix + "/tin-dang?tab=" + bellTab aria-label=sellerBadges.attention ? "Thông báo: " + sellerBadges.attention + " tin cần xử lý" : "Thông báo: không có tin cần xử lý")
+      svg: use(href="#i-bell")
+      if sellerBadges.attention
+        span.bell-badge= sellerBadges.attention > 9 ? "9+" : sellerBadges.attention

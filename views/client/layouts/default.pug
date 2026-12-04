@@ -1,0 +1,38 @@
+doctype html
+html(lang="vi")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1.0")
+    meta(name="description" content=metaDescription || "Nhà Việt - Nền tảng tìm kiếm bất động sản trên toàn quốc")
+    title= pageTitle || "Nhà Việt"
+    link(rel="icon" type="image/svg+xml" href="/favicon.svg")
+    link(rel="alternate icon" href="/favicon.svg")
+    //- Đánh dấu có JS sớm nhất có thể (file ngoài để CSP không cần cho phép script inline)
+    script(src="/js/js-flag.js")
+    meta(name="csrf-token" content=csrfToken)
+    //- Font nạp một lần ở layout
+    link(rel="preconnect" href="https://fonts.googleapis.com")
+    link(rel="preconnect" href="https://fonts.gstatic.com" crossorigin)
+    link(href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet")
+    //- base.css nạp trước CSS của từng trang
+    link(rel="stylesheet" href="/css/base.css")
+    link(rel="stylesheet" href="/css/components.css")
+    link(rel="stylesheet" href="/css/account.css")
+    block styles
+    link(rel="stylesheet" href="/css/header-footer.css")
+    script(src="/js/reveal.js" defer)
+  body
+    a.skip-link(href="#main") Bỏ qua, đến nội dung chính
+    include ../partials/svg-defs
+    //- Một số trang gốc bọc cả trang trong div (.site-shell, .page-shell): trang đó ghi đè 2 block này
+    block shellOpen
+    include ../partials/header
+    include ../partials/flash
+    //- Mỗi trang tự khai báo thẻ <main id="main"> của mình (hero có thể nằm ngoài main)
+    block content
+    include ../partials/footer
+    block shellClose
+    button#to-top.to-top(type="button" aria-label="Lên đầu trang")
+      svg: use(href="#i-up")
+    script(src="/js/site.js" defer)
+    block scripts

@@ -1,0 +1,36 @@
+doctype html
+html(lang="vi")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1.0")
+    title= pageTitle || 'Quản trị | Nhà Việt'
+    link(rel="preconnect" href="https://fonts.googleapis.com")
+    link(rel="preconnect" href="https://fonts.gstatic.com" crossorigin)
+    link(rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap")
+    link(rel="stylesheet" href="/css/base.css")
+    link(rel="stylesheet" href="/css/admin.css")
+    meta(name="csrf-token" content=csrfToken)
+    block styles
+  body.admin-body
+    include ../../client/partials/svg-defs
+    .admin-wrap
+      include ../partials/sidebar
+      .admin-content
+        include ../partials/topbar
+        main.admin-main
+          if flash && (flash.success.length || flash.error.length)
+            .admin-flash
+              each msg in flash.success
+                .admin-flash-item.success
+                  svg: use(href="#i-check")
+                  span= msg
+                  button.flash-close(type="button" aria-label="Đóng") ×
+              each msg in flash.error
+                .admin-flash-item.error
+                  svg: use(href="#i-alert")
+                  span= msg
+                  button.flash-close(type="button" aria-label="Đóng") ×
+          block content
+    include ../partials/confirm-modal
+    block scripts
+    script(src="/js/admin.js" defer)

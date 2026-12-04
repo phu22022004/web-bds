@@ -1,0 +1,137 @@
+extends ../../layouts/default
+include ../../mixins/section
+include ../../mixins/mini-cards
+
+//- Chi tiết tin đăng: /nha-dat-ban/:slug và /nha-dat-cho-thue/:slug
+
+block styles
+  link(rel="stylesheet" href="/css/detail.css")
+
+block content
+  main#main.detail-page
+    .detail-container
+      nav.d-breadcrumb(aria-label="Đường dẫn")
+        a(href="/") Trang chủ
+        span ›
+        a(href=basePath)= breadcrumbLabel
+        span ›
+        span.current= listing.title
+
+      .detail-grid
+        .detail-main
+          +section({ tag: "div", class: "gallery", now: true })
+            .gallery-main
+              img#gallery-main(src=listing.images[0] srcset=format.imgSrcset(listing.images[0], [640, 1000, 1400]) sizes="(max-width: 1024px) 100vw, 836px" alt=listing.title width="1200" height="800" fetchpriority="high")
+              if listing.label
+                span.gallery-badge= listing.label
+              span.gallery-count#gallery-count #{listing.images.length ? "1 / " + listing.images.length : ""}
+            if listing.images.length > 1
+              .gallery-thumbs
+                each src, i in listing.images
+                  button.thumb(type="button" class=i === 0 ? "active" : null data-src=src data-index=i + 1 aria-label="Xem ảnh " + (i + 1))
+                    img(src=format.imgSized(src, 200) alt="" width="200" height="140" loading="lazy")
+
+          +section({ tag: "div", class: "detail-head", now: true })
+            h1= listing.title
+            p.d-address
+              svg: use(href="#i-pin")
+              | #{listing.fullAddress}
+            .d-price-row
+              strong.d-price= listing.priceText
+              if listing.areaText
+                span.d-area= listing.areaText
+              if listing.ppm
+                span.d-ppm= listing.ppm
+            .d-actions
+              button.d-btn#share-btn(type="button") Sao chép liên kết
+              span.d-toast#share-toast(role="status")
+
+          +section({ class: "detail-block" })
+            h2 Đặc điểm bất động sản
+            dl.spec-grid
+              div
+                dt Loại hình
+                dd= listing.typeLabel
+              if listing.areaText
+                div
+                  dt Diện tích
+                  dd= listing.areaText
+              if listing.bedrooms
+                div
+                  dt Phòng ngủ
+                  dd= listing.bedrooms
+              if listing.bathrooms
+                div
+                  dt Phòng vệ sinh
+                  dd= listing.bathrooms
+              if listing.direction
+                div
+                  dt Hướng
+                  dd= listing.direction
+              if listing.legal
+                div
+                  dt Pháp lý
+                  dd= listing.legal
+              div
+                dt Mã tin
+                dd= listing.code
+              div
+                dt Ngày đăng
+                dd= listing.postedAt
+              if listing.expiresAt
+                div
+                  dt Ngày hết hạn
+                  dd= listing.expiresAt
+              div
+                dt Lượt xem
+                dd= format.formatNumber(listing.views)
+
+          +section({ class: "detail-block" })
+            h2 Mô tả chi tiết
+            div.d-description= listing.description
+
+          if listing.project
+            +section({ class: "detail-block" })
+              h2 Thuộc dự án
+              p
+                a.d-link(href="/du-an/" + listing.project.slug)= listing.project.name
+
+        aside.detail-side
+          +section({ tag: "div", class: "contact-card", now: true })
+            .contact-head
+              span.contact-avatar= listing.sellerInitials
+              div
+                small Người đăng tin
+                strong= listing.contactName
+            p.contact-phone
+              span#phone-text(data-masked=listing.phoneMasked)= listing.phoneMasked
+            button.d-btn.primary#phone-btn(type="button" data-url=listing.url + "/so-dien-thoai") Hiện số điện thoại
+            a.d-btn.primary#phone-call(href="#" hidden) Gọi ngay
+            if listing.hasOwner
+              form.lead-form#lead-form(method="post" action=listing.url + "/lien-he" novalidate)
+                h3 Hoặc để lại thông tin để được liên hệ
+                input(type="hidden" name="_csrf" value=csrfToken)
+                .lf
+                  label(for="lead-name") Họ và tên
+                  input#lead-name(name="name" maxlength="60" autocomplete="name" value=currentUser ? currentUser.fullName : "" aria-describedby="lead-name-error")
+                  small.field-error#lead-name-error(role="alert")
+                .lf
+                  label(for="lead-phone") Số điện thoại
+                  input#lead-phone(name="phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="0912 345 678" aria-describedby="lead-phone-error")
+                  small.field-error#lead-phone-error(role="alert")
+                .lf
+                  label(for="lead-message") Lời nhắn (không bắt buộc)
+                  textarea#lead-message(name="message" rows="3" maxlength="500" placeholder="Ví dụ: Tôi muốn xem nhà vào cuối tuần")
+                button.d-btn#lead-submit(type="submit" data-loading-text="Đang gửi...") Gửi yêu cầu liên hệ
+                p.lead-result#lead-result(role="status" aria-live="polite")
+            p.contact-note Vui lòng nói bạn tìm thấy tin này trên Nhà Việt. Không chuyển tiền đặt cọc khi chưa xem nhà và kiểm tra giấy tờ.
+
+    if similar.length
+      +section({ class: "detail-container similar" })
+        h2 Tin tương tự tại #{listing.province}
+        .mini-grid(data-reveal-stagger)
+          each s in similar
+            +miniListing(s)
+
+block scripts
+  script(src="/js/detail.js" defer)

@@ -1,0 +1,27 @@
+extends ../../layouts/default
+include ../../mixins/section
+include ../../mixins/property-card
+include ../../mixins/empty-state
+
+//- Tin đã lưu của người dùng (cần đăng nhập)
+
+block styles
+  link(rel="stylesheet" href="/css/page2.css")
+
+block content
+  main#main.container.page-main(style="padding-top: 24px")
+    .breadcrumb
+      a(href="/") Trang chủ
+      span ›
+      span Tin đã lưu
+    +section({ class: "listing-section", now: true })
+      .listing-heading
+        div
+          h2 Tin đã lưu
+          p Bạn đã lưu #[strong #{listings.length}] tin
+      if listings.length
+        .property-list(data-reveal-stagger)
+          each item in listings
+            +propertyCard(item, item.priceUnit)
+      else
+        +emptyState("Bạn chưa lưu tin nào. Bấm biểu tượng trái tim trên tin đăng để lưu lại và xem sau.", [{ href: "/nha-dat-ban", label: "Xem tin nhà đất bán", primary: true }, { href: "/nha-dat-cho-thue", label: "Xem tin cho thuê" }])

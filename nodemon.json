@@ -1,0 +1,6 @@
+{
+  "watch": ["index.js", "config", "controllers", "helper", "middlewares", "models", "routes", "services", "validates", "views"],
+  "ext": "js,json,pug",
+  "ignore": ["public", "scripts", "seeds", "docs", "_to_delete", "node_modules"],
+  "delay": 500
+}

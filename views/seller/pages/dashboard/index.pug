@@ -1,0 +1,50 @@
+extends ../../layouts/default
+include ../../../client/mixins/section
+include ../../../client/mixins/empty-state
+include ../../mixins/listing-row
+
+//- Tổng quan: số tin theo trạng thái, tổng lượt xem. Kênh người bán chỉ dùng animation "fade" ngắn (Quy tắc 2).
+
+block content
+  if counts.all === 0
+    +section({ tag: "div", reveal: "fade", now: true })
+      +emptyState("Bạn chưa có tin nào. Đăng tin đầu tiên để tiếp cận người mua và người thuê.", [{ href: sellerPrefix + "/dang-tin", label: "Đăng tin ngay", primary: true }])
+  else
+    +section({ tag: "div", class: "stat-grid", reveal: "fade", now: true })
+      a.stat(href=sellerPrefix + "/tin-dang?tab=active")
+        span Đang hiển thị
+        strong= counts.active
+      a.stat(href=sellerPrefix + "/tin-dang?tab=pending")
+        span Chờ duyệt
+        strong= counts.pending
+      a.stat.stat-views(href=sellerPrefix + "/tin-dang")
+        span Tổng lượt xem
+        strong= format.formatNumber(counts.views)
+      a.stat(href=sellerPrefix + "/khach-hang")
+        span Khách mới
+        strong= newLeads
+
+    +section({ tag: "div", class: "attention-grid", reveal: "fade" })
+      a.mini-stat.tone-danger(href=sellerPrefix + "/tin-dang?tab=rejected")
+        strong= counts.rejected
+        span Bị từ chối
+      a.mini-stat.tone-warning(href=sellerPrefix + "/tin-dang?tab=expiring")
+        strong= counts.expiring
+        span Sắp hết hạn
+      a.mini-stat.tone-neutral(href=sellerPrefix + "/tin-dang?tab=expired")
+        strong= counts.expired
+        span Hết hạn
+      a.mini-stat.tone-info(href=sellerPrefix + "/tin-dang?tab=scheduled")
+        strong= counts.scheduled
+        span Chờ hiển thị
+      a.mini-stat.tone-neutral(href=sellerPrefix + "/tin-dang?tab=hidden")
+        strong= counts.hidden
+        span Đã ẩn
+
+    +section({ tag: "div", class: "s-block", reveal: "fade" })
+      .s-block-head
+        h2 Tin mới đăng
+        a(href=sellerPrefix + "/tin-dang") Xem tất cả
+      .s-list
+        each row in recent
+          +listingRow(row)

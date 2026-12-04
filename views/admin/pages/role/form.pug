@@ -1,0 +1,34 @@
+extends ../../layouts/default
+
+block content
+  form.admin-form(
+    method="post"
+    action=isCreate ? '/admin/vai-tro' : '/admin/vai-tro/' + role._id + '?_method=PATCH'
+    novalidate
+  )
+    input(type="hidden" name="_csrf" value=csrfToken)
+    .admin-form-narrow
+      .af
+        label(for="title") Tên vai trò *
+        input#title(type="text" name="title" value=role.title || '' maxlength="60" class=errors.title ? 'error' : null autofocus)
+        if errors.title
+          small.field-error= errors.title
+
+      h2.admin-section-title Danh sách quyền
+      each group in permissionGroups
+        .admin-perm-group
+          h3.admin-perm-group-title= group.group
+          .admin-perm-items
+            each item in group.items
+              label.admin-perm-item
+                input(
+                  type="checkbox"
+                  name="permissions"
+                  value=item.key
+                  checked=Array.isArray(role.permissions) && role.permissions.includes(item.key)
+                )
+                | #{item.label}
+
+      .admin-form-footer
+        a.btn.btn-ghost(href="/admin/vai-tro") Hủy
+        button.btn.btn-primary(type="submit")= isCreate ? 'Thêm vai trò' : 'Lưu thay đổi'

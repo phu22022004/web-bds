@@ -1,0 +1,132 @@
+extends ../../layouts/default
+
+block content
+  .admin-detail-wrap
+    .admin-detail-actions
+      a.btn.btn-ghost(href="/admin/tin-dang") ← Quay lại
+      if listing.status === 'pending'
+        button.btn.btn-success.js-approve-detail(type="button" data-id=listing.id) Duyệt tin
+        button.btn.btn-danger.js-reject-detail(type="button" data-id=listing.id) Từ chối
+
+    .admin-detail-grid
+      .admin-detail-main
+        h2= listing.title
+        .admin-detail-meta
+          span(class="admin-badge badge-" + listing.status)= listing.status
+          span= listing.code
+          if listing.purpose === 'sale'
+            a(href="/nha-dat-ban/" + listing.slug target="_blank") Xem trên site →
+          else
+            a(href="/nha-dat-cho-thue/" + listing.slug target="_blank") Xem trên site →
+
+        if listing.images.length
+          .admin-gallery
+            each src in listing.images.slice(0,5)
+              img(src=format.imgSized(src, 200) alt="" width="200" height="140" loading="lazy")
+
+        table.admin-info-table
+          tr
+            th Loại
+            td= listing.propertyType + ' · ' + (listing.purpose === 'sale' ? 'Bán' : 'Cho thuê')
+          tr
+            th Giá
+            td= listing.price
+          tr
+            th Diện tích
+            td= listing.area || '—'
+          tr
+            th Địa chỉ
+            td= listing.address
+          if listing.bedrooms
+            tr
+              th Phòng ngủ
+              td= listing.bedrooms
+          if listing.bathrooms
+            tr
+              th Phòng vệ sinh
+              td= listing.bathrooms
+          if listing.direction
+            tr
+              th Hướng
+              td= listing.direction
+          if listing.legal
+            tr
+              th Pháp lý
+              td= listing.legal
+          if listing.rejectReason
+            tr
+              th.text-danger Lý do từ chối
+              td.text-danger= listing.rejectReason
+
+        h3 Mô tả
+        p.admin-description= listing.description
+
+      .admin-detail-side
+        .admin-info-box
+          h3 Người đăng
+          if listing.seller
+            p= listing.seller.fullName
+            p= listing.seller.email
+            p= listing.seller.phone
+          else
+            p.text-muted Dữ liệu mẫu (không có tài khoản)
+          if listing.contact
+            hr
+            p Liên hệ: #{listing.contact.name}
+            p SĐT: #{listing.contact.phone}
+        .admin-info-box
+          h3 Thời gian
+          p Tạo: #{listing.createdAt}
+          p Đăng: #{listing.publishAt}
+          if listing.expiresAt
+            p Hết hạn: #{listing.expiresAt}
+
+  //- Modal từ chối (copy từ listing/index)
+  #rejectModalDetail.admin-modal(role="dialog" aria-modal="true" aria-labelledby="rejectDetailTitle" hidden)
+    .admin-modal-box
+      p#rejectDetailTitle.admin-modal-title Từ chối tin đăng
+      .af
+        label(for="rejectReasonDetail") Lý do từ chối
+        textarea#rejectReasonDetail(rows="3" maxlength="300")
+        small.field-error#rejectReasonDetailError
+      .admin-modal-actions
+        button#rejectDetailOk.btn.btn-danger(type="button") Xác nhận
+        button#rejectDetailCancel.btn.btn-ghost(type="button") Hủy
+
+block scripts
+  script.
+    document.addEventListener('DOMContentLoaded', () => {
+      const csrf = document.querySelector('meta[name="csrf-token"]').content;
+      const approveBtn = document.querySelector('.js-approve-detail');
+      const rejectBtn = document.querySelector('.js-reject-detail');
+      if (!approveBtn) return;
+      const id = approveBtn.dataset.id;
+
+      approveBtn.addEventListener('click', async () => {
+        if (!confirm('Duyệt tin này?')) return;
+        const r = await fetch('/admin/tin-dang/' + id + '/duyet', {
+          method: 'PATCH', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+          body: JSON.stringify({})
+        });
+        const d = await r.json();
+        alert(d.message);
+        if (r.ok) location.href = '/admin/tin-dang';
+      });
+
+      const modal = document.getElementById('rejectModalDetail');
+      const textarea = document.getElementById('rejectReasonDetail');
+      const errEl = document.getElementById('rejectReasonDetailError');
+      rejectBtn.addEventListener('click', () => { modal.hidden = false; textarea.focus(); });
+      document.getElementById('rejectDetailCancel').addEventListener('click', () => { modal.hidden = true; });
+      document.getElementById('rejectDetailOk').addEventListener('click', async () => {
+        const reason = textarea.value.trim();
+        if (!reason) { errEl.textContent = 'Vui lòng nhập lý do.'; return; }
+        const r = await fetch('/admin/tin-dang/' + id + '/tu-choi', {
+          method: 'PATCH', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+          body: JSON.stringify({ reason })
+        });
+        const d = await r.json();
+        if (r.ok) { alert(d.message); location.href = '/admin/tin-dang'; }
+        else errEl.textContent = d.message;
+      });
+    });

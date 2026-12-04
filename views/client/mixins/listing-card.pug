@@ -1,0 +1,21 @@
+//- Card tin đăng dạng dọc (trang chủ). item: kết quả của mappers.toListingCard()
+mixin listingCard(item)
+  article.card
+    .image-wrap
+      a(href=item.url tabindex="-1" aria-hidden="true")
+        img(src=item.image srcset=format.imgSrcset(item.image, [480, 960]) sizes="(max-width: 768px) 84vw, 280px" alt=item.alt width="900" height="600" loading="lazy")
+      if item.featured
+        span.badge NỔI BẬT
+      - const saved = savedIds.has(item.id)
+      button.save(type="button" class=saved ? "saved" : null data-save-id=item.id aria-pressed=String(saved) aria-label=saved ? "Bỏ lưu tin" : "Lưu tin"): svg: use(href="#i-heart")
+    .card-body
+      h3: a(href=item.url)= item.title
+      .details
+        strong= format.formatPrice(item.price, item.priceUnit)
+        span= format.formatArea(item.area) + (item.bedLabel ? " · " + item.bedLabel : "")
+      p
+        svg: use(href="#i-pin")
+        |  #{item.address}
+      .card-footer
+        span= item.posted
+        span.avatar= item.sellerInitials

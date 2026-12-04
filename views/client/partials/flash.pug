@@ -1,0 +1,11 @@
+//- Thông báo thành công / lỗi (flash). Hiện rõ, tự ẩn sau khoảng 4 giây (xử lý trong /js/site.js), có nút đóng.
+if flash && (flash.success.length || flash.error.length)
+  .flash-stack(role="region" aria-label="Thông báo")
+    each msg in flash.success
+      .flash.success(role="status")
+        span= msg
+        button.flash-close(type="button" aria-label="Đóng thông báo") ×
+    each msg in flash.error
+      .flash.error(role="alert")
+        span= msg
+        button.flash-close(type="button" aria-label="Đóng thông báo") ×

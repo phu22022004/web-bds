@@ -1,0 +1,54 @@
+include ../mixins/logo
+
+//- Link menu: có href thì là link thật, chưa có trang thì hiện mờ + "Sắp ra mắt"
+mixin navLink(item)
+  if item.soon
+    a(aria-disabled="true" title="Sắp ra mắt")= item.label
+  else
+    a(href=item.href class=currentPath.startsWith(item.href) ? "active" : null aria-current=currentPath.startsWith(item.href) ? "page" : null)= item.label
+
+//- Nút đăng xuất phải là form POST (có CSRF), không dùng link GET
+mixin logoutForm(cls)
+  form.logout-form(action="/user/logout" method="post")
+    input(type="hidden" name="_csrf" value=csrfToken)
+    button(type="submit" class=cls) Đăng xuất
+
+header.site-header
+  .container.header-inner
+    +logo()
+
+    nav.main-nav(aria-label="Điều hướng chính")
+      each item in navItems
+        +navLink(item)
+
+    .header-actions
+      a.icon-button(href="/user/saved" aria-label="Tin đã lưu"): svg: use(href="#i-heart")
+      if currentUser
+        details.user-menu
+          summary(aria-label="Menu tài khoản")
+            span.user-avatar= format.initials(currentUser.fullName)
+            span.user-name= currentUser.fullName
+          .user-dropdown
+            small= currentUser.email
+            a(href="/user/saved") Tin đã lưu
+            +logoutForm()
+      else
+        a.login-link(href="/user/login")
+          svg: use(href="#i-user")
+          | Đăng nhập
+      a.post-button.outline(href="/nguoi-ban/dang-tin")
+        svg: use(href="#i-plus")
+        | Đăng tin
+
+    details.mobile-nav
+      summary(aria-label="Mở menu"): svg: use(href="#i-menu")
+      .mobile-menu
+        if currentUser
+          span.mobile-user Xin chào, #{currentUser.fullName}
+          a(href="/user/saved") Tin đã lưu
+        else
+          a(href="/user/login") Đăng nhập / Đăng ký
+        each item in navItems
+          +navLink(item)
+        if currentUser
+          +logoutForm("mobile-logout")

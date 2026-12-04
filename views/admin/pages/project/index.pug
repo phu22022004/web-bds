@@ -1,0 +1,55 @@
+extends ../../layouts/default
+include ../../../client/mixins/pagination
+
+block content
+  .admin-toolbar
+    form.admin-search(action="/admin/du-an" method="get" role="search")
+      input(type="hidden" name="status" value=statusFilter)
+      input(type="search" name="q" value=q placeholder="Tìm theo tên dự án" maxlength="80")
+      button(type="submit") Tìm
+    .admin-toolbar-right
+      a.btn.btn-primary(href="/admin/du-an/them")
+        svg: use(href="#i-plus")
+        | Thêm dự án
+
+  if rows.length
+    table.admin-table
+      thead
+        tr
+          th Dự án
+          th Trạng thái
+          th Tỉnh/TP
+          th Ngày tạo
+          th Thao tác
+      tbody
+        each row in rows
+          tr
+            td
+              .admin-listing-cell
+                if row.thumbnail
+                  img.admin-thumb(src=format.imgSized(row.thumbnail, 60) alt="" width="60" height="45" loading="lazy")
+                div
+                  strong= row.name
+                  if row.developer
+                    br
+                    small= row.developer
+            td
+              span(class="admin-badge badge-" + row.status)
+                = row.status === 'selling' ? 'Đang mở bán' : row.status === 'upcoming' ? 'Sắp mở bán' : 'Đã bàn giao'
+            td= row.province || '—'
+            td= row.createdAt ? new Date(row.createdAt).toLocaleDateString('vi-VN') : '—'
+            td
+              .admin-row-actions
+                a.btn.btn-sm.btn-ghost(href="/admin/du-an/" + row.id + "/sua") Sửa
+                a.btn.btn-sm.btn-ghost(href="/du-an/" + row.slug target="_blank") Xem
+                button.btn.btn-sm.btn-danger(
+                  type="button"
+                  data-confirm-title="Xóa dự án?"
+                  data-confirm-body="Thao tác này không thể hoàn tác."
+                  data-confirm-action="/admin/du-an/" + row.id
+                  data-confirm-method="DELETE"
+                ) Xóa
+  else
+    .admin-empty Chưa có dự án nào.
+
+  +pagination(pg, '/admin/du-an', {q: q, status: statusFilter !== 'all' ? statusFilter : ''})

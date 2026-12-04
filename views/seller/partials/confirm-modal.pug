@@ -1,0 +1,9 @@
+//- Hộp thoại xác nhận tự làm bằng HTML/CSS (không dùng alert()/confirm() của trình duyệt). Nội dung do /js/seller.js điền.
+.modal#confirm-modal(hidden)
+  .modal-backdrop(data-modal-close)
+  .modal-dialog(role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-text" tabindex="-1")
+    h2#confirm-title Xác nhận
+    p#confirm-text
+    .modal-actions
+      button.btn.ghost(type="button" data-modal-close) Hủy
+      button.btn.danger#confirm-ok(type="button") Xác nhận

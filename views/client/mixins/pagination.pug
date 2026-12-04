@@ -1,0 +1,16 @@
+//- +pagination(pg, basePath, params): phân trang, giữ nguyên bộ lọc trên URL (?province=...&page=2).
+//- pg: kết quả của helper/pagination.paginate()
+mixin pagination(pg, basePath, params)
+  if pg.pages > 1
+    nav.pagination(aria-label="Phân trang")
+      if pg.hasPrev
+        a.page-link.page-prev(href=buildUrl(basePath, params, { page: pg.page - 1 }) rel="prev" aria-label="Trang trước") ‹
+      each item in pg.items
+        if item === "…"
+          span.page-gap …
+        else if item === pg.page
+          span.page-link.current(aria-current="page")= item
+        else
+          a.page-link(href=buildUrl(basePath, params, { page: item }) aria-label="Trang " + item)= item
+      if pg.hasNext
+        a.page-link.page-next(href=buildUrl(basePath, params, { page: pg.page + 1 }) rel="next" aria-label="Trang sau") ›

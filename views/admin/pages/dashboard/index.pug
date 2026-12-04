@@ -1,0 +1,44 @@
+extends ../../layouts/default
+
+block content
+  .admin-stats
+    a.admin-stat-card(href="/admin/tin-dang?tab=pending")
+      .admin-stat-icon.warning
+        svg: use(href="#i-clock")
+      div
+        strong.admin-stat-num= counts.pending
+        span Tin chờ duyệt
+    a.admin-stat-card(href="/admin/tin-dang?tab=all")
+      .admin-stat-icon.info
+        svg: use(href="#i-list")
+      div
+        strong.admin-stat-num= counts.totalListings
+        span Tổng tin đăng
+    a.admin-stat-card(href="/admin/nguoi-dung")
+      .admin-stat-icon.success
+        svg: use(href="#i-user")
+      div
+        strong.admin-stat-num= counts.totalUsers
+        span Người dùng
+    a.admin-stat-card(href="/admin/du-an")
+      .admin-stat-icon.neutral
+        svg: use(href="#i-building")
+      div
+        strong.admin-stat-num= counts.totalProjects
+        span Dự án
+
+  .admin-quick-links
+    h2 Thao tác nhanh
+    .admin-quick-grid
+      a.admin-quick-item(href="/admin/tin-dang?tab=pending")
+        svg: use(href="#i-check")
+        | Duyệt tin chờ
+      a.admin-quick-item(href="/admin/du-an/them")
+        svg: use(href="#i-plus")
+        | Thêm dự án
+      a.admin-quick-item(href="/admin/tin-tuc/them")
+        svg: use(href="#i-edit")
+        | Viết tin tức
+      a.admin-quick-item(href="/admin/tai-khoan/them")
+        svg: use(href="#i-user-plus")
+        | Thêm tài khoản

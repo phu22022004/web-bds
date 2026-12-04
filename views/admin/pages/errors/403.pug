@@ -1,0 +1,7 @@
+extends ../../layouts/default
+
+block content
+  .admin-error-page
+    h2= heading || 'Không có quyền'
+    p= message || 'Bạn không có quyền thực hiện thao tác này.'
+    a.btn.btn-ghost(href="/admin") Về tổng quan

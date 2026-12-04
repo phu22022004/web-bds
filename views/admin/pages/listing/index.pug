@@ -1,0 +1,120 @@
+extends ../../layouts/default
+include ../../../client/mixins/pagination
+
+block content
+  .admin-toolbar
+    form.admin-search(action="/admin/tin-dang" method="get" role="search")
+      if tab !== 'all'
+        input(type="hidden" name="tab" value=tab)
+      input(type="search" name="q" value=q placeholder="Tìm theo mã tin hoặc tiêu đề" maxlength="80")
+      button(type="submit") Tìm
+
+    nav.admin-tabs
+      each t in tabs
+        a(href=buildUrl('/admin/tin-dang', {tab: t.key === 'all' ? '' : t.key, q: q}) class=t.key === tab ? 'active' : null)= t.label
+
+  if rows.length
+    table.admin-table
+      thead
+        tr
+          th Tin đăng
+          th Người đăng
+          th Trạng thái
+          th Ngày tạo
+          th Thao tác
+      tbody
+        each row in rows
+          tr
+            td
+              .admin-listing-cell
+                if row.thumbnail
+                  img.admin-thumb(src=format.imgSized(row.thumbnail, 60) alt="" width="60" height="45" loading="lazy")
+                div
+                  a.admin-link(href="/admin/tin-dang/" + row.id)= row.title
+                  small= row.code + ' · ' + (row.purpose === 'sale' ? 'Bán' : 'Cho thuê') + ' · ' + (row.price || '')
+            td
+              if row.seller
+                span= row.seller.fullName
+                br
+                small= row.seller.email
+              else
+                span.text-muted —
+            td
+              span(class="admin-badge badge-" + row.status)= row.status === 'pending' ? 'Chờ duyệt' : row.status === 'active' ? 'Đang hiển thị' : row.status === 'rejected' ? 'Bị từ chối' : row.status
+              if row.rejectReason
+                br
+                small.text-danger= row.rejectReason
+            td= row.createdAt
+            td
+              .admin-row-actions
+                a.btn.btn-sm.btn-ghost(href="/admin/tin-dang/" + row.id) Chi tiết
+                if tab === 'pending' || row.status === 'pending'
+                  button.btn.btn-sm.btn-success.js-approve(type="button" data-id=row.id) Duyệt
+                  button.btn.btn-sm.btn-danger.js-reject(type="button" data-id=row.id) Từ chối
+  else
+    .admin-empty
+      p Không có tin nào.
+
+  +pagination(pg, '/admin/tin-dang', {tab: tab === 'all' ? '' : tab, q: q})
+
+  //- Modal từ chối
+  #rejectModal.admin-modal(role="dialog" aria-modal="true" aria-labelledby="rejectTitle" hidden)
+    .admin-modal-box
+      p#rejectTitle.admin-modal-title Từ chối tin đăng
+      .af
+        label(for="rejectReason") Lý do từ chối
+        textarea#rejectReason(rows="3" maxlength="300" placeholder="Ảnh không rõ, thiếu thông tin...")
+        small.field-error#rejectReasonError
+      .admin-modal-actions
+        button#rejectOk.btn.btn-danger(type="button") Xác nhận từ chối
+        button#rejectCancel.btn.btn-ghost(type="button") Hủy
+
+block scripts
+  script(src="/js/admin.js" defer)
+  script.
+    document.addEventListener('DOMContentLoaded', () => {
+      const csrf = document.querySelector('meta[name="csrf-token"]').content;
+
+      // Duyệt tin
+      document.querySelectorAll('.js-approve').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.id;
+          if (!confirm('Duyệt tin này?')) return;
+          const r = await fetch('/admin/tin-dang/' + id + '/duyet', {
+            method: 'PATCH', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+            body: JSON.stringify({})
+          });
+          const d = await r.json();
+          alert(d.message || 'Lỗi');
+          if (r.ok) location.reload();
+        });
+      });
+
+      // Từ chối tin
+      let rejectId = null;
+      const modal = document.getElementById('rejectModal');
+      const textarea = document.getElementById('rejectReason');
+      const errEl = document.getElementById('rejectReasonError');
+
+      document.querySelectorAll('.js-reject').forEach(btn => {
+        btn.addEventListener('click', () => {
+          rejectId = btn.dataset.id;
+          textarea.value = '';
+          errEl.textContent = '';
+          modal.hidden = false;
+          textarea.focus();
+        });
+      });
+      document.getElementById('rejectCancel').addEventListener('click', () => { modal.hidden = true; });
+      document.getElementById('rejectOk').addEventListener('click', async () => {
+        const reason = textarea.value.trim();
+        if (!reason) { errEl.textContent = 'Vui lòng nhập lý do.'; return; }
+        const r = await fetch('/admin/tin-dang/' + rejectId + '/tu-choi', {
+          method: 'PATCH', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+          body: JSON.stringify({ reason })
+        });
+        const d = await r.json();
+        if (r.ok) { modal.hidden = true; alert(d.message); location.reload(); }
+        else errEl.textContent = d.message || 'Lỗi.';
+      });
+    });

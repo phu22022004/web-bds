@@ -1,0 +1,11 @@
+//- +section(opts): mọi section ở trang công khai PHẢI dùng mixin này để tự có animation khi cuộn (Quy tắc 2).
+//-   opts.tag     : thẻ HTML (mặc định "section"; dùng "div" nếu CSS cũ viết cho div)
+//-   opts.class   : class CSS
+//-   opts.id      : id (để neo #id)
+//-   opts.label   : aria-label
+//-   opts.reveal  : fade-up (mặc định) | fade | zoom-in | slide-left | slide-right
+//-   opts.now     : true cho hero / nội dung đầu màn hình -> animate ngay khi tải trang (tối đa 400ms)
+mixin section(opts)
+  - const o = opts || {}
+  #{o.tag || "section"}(class=o.class id=o.id aria-label=o.label data-reveal=(o.reveal || "fade-up") data-reveal-now=o.now ? "" : null)&attributes(attributes)
+    block

@@ -1,0 +1,44 @@
+/* components.css — thành phần dùng chung nhiều trang (phân trang, trạng thái rỗng, nút lên đầu trang...). Chỉ dùng token trong base.css. */
+
+/* ---------- Ảnh bọc trong link (card tin đăng, card dự án) ---------- */
+/* Link bọc ảnh phủ kín khung ảnh (position absolute để ảnh dọc không kéo cao cả card) */
+.property-image > a, .project-image > a { position: absolute; inset: 0; display: block; }
+.image-wrap > a { display: block; width: 100%; height: 100%; }
+.property-body h3 a, .card h3 a, .project-info h2 a { color: inherit; }
+.property-body h3 a:hover, .card h3 a:hover, .project-info h2 a:hover { color: var(--color-primary); }
+
+/* ---------- Phân trang ---------- */
+.pagination { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-2); margin: var(--space-6) 0 var(--space-4); }
+.pagination .page-link, .pagination .page-gap {
+  display: inline-grid; place-items: center; min-width: 44px; height: 44px; padding: 0 var(--space-3);
+  border-radius: var(--radius-md); font-size: 15px; font-weight: 600;
+}
+.pagination a.page-link { border: 1px solid var(--color-line-strong); background: var(--color-surface); color: var(--color-text); }
+.pagination a.page-link:hover { border-color: var(--color-primary); color: var(--color-primary); }
+.pagination .page-link.current { border: 1px solid var(--color-primary); background: var(--color-primary); color: var(--color-surface); }
+.pagination .page-gap { color: var(--color-muted); }
+
+/* ---------- Trạng thái rỗng ---------- */
+.empty-state { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-7) var(--space-4); text-align: center; border: 1px dashed var(--color-line-strong); border-radius: var(--radius-lg); background: var(--color-surface); }
+.empty-illustration { width: 120px; height: 96px; color: var(--color-muted); }
+.empty-text { margin: 0; max-width: 420px; font-size: 16px; line-height: 1.5; color: var(--color-text); }
+.empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
+.empty-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-5); border: 1px solid var(--color-line-strong); border-radius: var(--radius-md); font-size: 15px; font-weight: 600; color: var(--color-text); background: var(--color-surface); }
+.empty-btn:hover { background: var(--color-soft); }
+.empty-btn.primary { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-surface); }
+.empty-btn.primary:hover { background: var(--color-primary-dark); }
+
+/* ---------- Nút "Lên đầu trang" ---------- */
+.to-top {
+  position: fixed; right: 20px; bottom: 20px; z-index: 60; width: 48px; height: 48px; border: 0; border-radius: 50%;
+  background: var(--color-primary); color: var(--color-surface); box-shadow: var(--shadow-fab); cursor: pointer;
+  display: grid; place-items: center; opacity: 0; visibility: hidden; transform: translateY(8px);
+  transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
+}
+.to-top.show { opacity: 1; visibility: visible; transform: none; }
+.to-top:hover { background: var(--color-primary-dark); }
+.to-top svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Link "Xóa bộ lọc" dạng nút ở thanh lọc (thay cho nút "Lọc thêm" cũ không có chức năng) */
+a.more-filter { display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
+a.more-filter svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }

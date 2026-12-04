@@ -1,0 +1,24 @@
+//- Card gọn dùng ở trang chi tiết (tin tương tự, tin trong dự án, dự án liên quan, bài viết liên quan)
+mixin miniListing(item)
+  a.mini-card(href=item.url)
+    img(src=item.image srcset=format.imgSrcset(item.image, [400, 800]) sizes="(max-width: 480px) 100vw, (max-width: 768px) 50vw, 280px" alt="" width="600" height="400" loading="lazy")
+    span.mini-body
+      strong.mini-price= format.formatPrice(item.price, item.priceUnit)
+      span.mini-title= item.title
+      small= format.formatArea(item.area) + " · " + item.address
+
+mixin miniProject(item)
+  a.mini-card(href=item.url)
+    img(src=item.image srcset=format.imgSrcset(item.image, [400, 800]) sizes="(max-width: 480px) 100vw, (max-width: 768px) 50vw, 280px" alt="" width="600" height="400" loading="lazy")
+    span.mini-body
+      span.mini-title= item.name
+      small= item.address
+      small.mini-status(class=item.statusClass)= item.statusLabel
+
+mixin miniNews(item)
+  a.mini-card(href=item.url)
+    img(src=item.image srcset=format.imgSrcset(item.image, [400, 800]) sizes="(max-width: 480px) 100vw, (max-width: 768px) 50vw, 280px" alt="" width="600" height="400" loading="lazy")
+    span.mini-body
+      small= item.category
+      span.mini-title= item.title
+      small= item.when

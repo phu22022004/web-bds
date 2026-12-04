@@ -1,0 +1,40 @@
+extends ../../layouts/default
+
+block content
+  form.admin-form(
+    method="post"
+    action=isCreate ? '/admin/tai-khoan' : '/admin/tai-khoan/' + account._id + '?_method=PATCH'
+    novalidate
+  )
+    input(type="hidden" name="_csrf" value=csrfToken)
+    .admin-form-narrow
+      .af
+        label(for="fullName") Họ và tên *
+        input#fullName(type="text" name="fullName" value=account.fullName || '' maxlength="60" class=errors.fullName ? 'error' : null autofocus)
+        if errors.fullName
+          small.field-error= errors.fullName
+      .af
+        label(for="email") Email *
+        input#email(type="email" name="email" value=account.email || '' autocomplete="username" class=errors.email ? 'error' : null)
+        if errors.email
+          small.field-error= errors.email
+      .af
+        label(for="password")= isCreate ? 'Mật khẩu *' : 'Đổi mật khẩu (để trống nếu không đổi)'
+        input#password(type="password" name="password" autocomplete="new-password" class=errors.password ? 'error' : null)
+        if errors.password
+          small.field-error= errors.password
+      .af
+        label(for="roleId") Vai trò
+        select#roleId(name="roleId")
+          option(value="") — Không gán vai trò —
+          each r in roles
+            option(value=r._id.toString() selected=account.role && account.role._id && account.role._id.toString() === r._id.toString())= r.title
+      if !isCreate
+        .af
+          label(for="accountStatus") Trạng thái
+          select#accountStatus(name="status")
+            option(value="active" selected=(account.status || 'active') === 'active') Hoạt động
+            option(value="blocked" selected=account.status === 'blocked') Đã khóa
+      .admin-form-footer
+        a.btn.btn-ghost(href="/admin/tai-khoan") Hủy
+        button.btn.btn-primary(type="submit")= isCreate ? 'Thêm tài khoản' : 'Lưu thay đổi'

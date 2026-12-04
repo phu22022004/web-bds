@@ -1,0 +1,8 @@
+header.admin-topbar
+  button.admin-menu-toggle#adminMenuToggle(type="button" aria-label="Mở menu" aria-expanded="false" aria-controls="adminSidebar")
+    svg: use(href="#i-menu")
+  h1.admin-page-title= pageTitle ? pageTitle.split(' | ')[0] : 'Quản trị'
+  .admin-topbar-right
+    a.admin-view-site(href="/" target="_blank" title="Xem trang chủ")
+      svg: use(href="#i-external")
+      | Xem site

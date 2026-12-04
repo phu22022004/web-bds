@@ -1,0 +1,34 @@
+extends ../../layouts/default
+include ../../../client/mixins/section
+include ../../../client/mixins/pagination
+include ../../../client/mixins/empty-state
+include ../../mixins/listing-row
+
+//- Quản lý tin: tìm theo mã/tiêu đề, tab trạng thái có đếm số, danh sách tin. Tab và từ khóa nằm trên URL.
+
+block content
+  +section({ tag: "div", reveal: "fade", now: true })
+    form.s-search(action=sellerPrefix + "/tin-dang" method="get" role="search")
+      if tab !== "all"
+        input(type="hidden" name="tab" value=tab)
+      label.sr-only(for="s-q") Tìm tin
+      svg: use(href="#i-search")
+      input#s-q(type="search" name="q" value=q placeholder="Nhập mã tin hoặc tiêu đề tin" maxlength="80")
+      button(type="submit") Tìm
+
+    nav.s-tabs(aria-label="Lọc theo trạng thái")
+      each t in tabs
+        a(href=buildUrl(sellerPrefix + "/tin-dang", { tab: t.key === "all" ? "" : t.key, q: q }) class=t.key === tab ? "active" : null aria-current=t.key === tab ? "page" : null)
+          | #{t.label}
+          b= t.count
+
+  if rows.length
+    h2.sr-only Danh sách tin của bạn
+    .s-list(data-reveal="fade")
+      each row in rows
+        +listingRow(row)
+    +pagination(pg, sellerPrefix + "/tin-dang", { tab: tab === "all" ? "" : tab, q: q })
+  else if q || tab !== "all"
+    +emptyState("Không có tin nào phù hợp với bộ lọc hiện tại.", [{ href: sellerPrefix + "/tin-dang", label: "Xem tất cả tin", primary: true }])
+  else
+    +emptyState("Bạn chưa có tin nào. Đăng tin ngay để bắt đầu.", [{ href: sellerPrefix + "/dang-tin", label: "Đăng tin ngay", primary: true }])

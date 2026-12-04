@@ -1,0 +1,46 @@
+{
+  "name": "web-bds",
+  "version": "1.0.0",
+  "description": "Nhà Việt - web bất động sản (Express + Pug + Mongoose)",
+  "main": "index.js",
+  "scripts": {
+    "dev": "nodemon index.js",
+    "start": "node index.js",
+    "shot": "node scripts/screenshot.js",
+    "seed": "node seeds/index.js",
+    "test:auth": "node scripts/test-auth.js",
+    "check:ui": "node scripts/check-ui.js",
+    "approve": "node scripts/approve-listing.js",
+    "test:seller": "node scripts/test-seller.js",
+    "test:seller-ui": "node scripts/test-seller-ui.js",
+    "test:admin": "node scripts/test-admin.js",
+    "create:admin": "node scripts/create-admin.js"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cloudinary": "^2.11.0",
+    "connect-flash": "^0.1.1",
+    "connect-mongo": "^6.0.0",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "express-session": "^1.19.0",
+    "helmet": "^8.3.0",
+    "method-override": "^3.0.0",
+    "mongoose": "^9.13.0",
+    "mongoose-slug-updater": "^3.3.0",
+    "multer": "^2.5.0",
+    "nodemailer": "^10.6.1",
+    "pug": "^3.0.4",
+    "sanitize-html": "^2.18.2",
+    "tinymce": "^8.11.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14",
+    "pixelmatch": "^8.0.0",
+    "playwright": "^1.65.1",
+    "pngjs": "^7.0.0"
+  }
+}

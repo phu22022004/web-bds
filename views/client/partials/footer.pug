@@ -1,0 +1,27 @@
+include ../mixins/logo
+
+//- Link chưa có trang: hiện mờ + "Sắp ra mắt"
+mixin soon(label)
+  a(aria-disabled="true" title="Sắp ra mắt")= label
+
+footer
+  .container.footer-grid
+    .footer-intro
+      +logo()
+      p Nền tảng thông tin bất động sản đáng tin cậy, kết nối nhu cầu mua bán và cho thuê nhà đất trên toàn quốc.
+    div
+      h2.footer-title Bất động sản
+      a(href="/nha-dat-ban") Nhà đất bán
+      a(href="/nha-dat-cho-thue") Nhà đất cho thuê
+      a(href="/du-an") Dự án mới
+    div
+      h2.footer-title Thông tin
+      a(href="/tin-tuc") Tin tức
+      +soon("Wiki BĐS")
+      +soon("Phân tích thị trường")
+    div
+      h2.footer-title Hỗ trợ
+      +soon("Trung tâm trợ giúp")
+      +soon("Quy định đăng tin")
+      +soon("Liên hệ")
+  .copyright © 2025 Nhà Việt. Giao diện minh họa nền tảng bất động sản.

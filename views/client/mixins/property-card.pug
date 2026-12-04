@@ -1,0 +1,41 @@
+//- Card tin đăng dạng ngang ở trang danh sách và tin tương tự.
+//- item: kết quả của mappers.toListingCard(); unit: total | per_month
+mixin propertyCard(item, unit)
+  article.property-card
+    .property-image
+      a(href=item.url tabindex="-1" aria-hidden="true")
+        img(src=item.image srcset=format.imgSrcset(item.image, [480, 960]) sizes="(max-width: 768px) 100vw, 285px" alt=item.alt width="900" height="600" loading="lazy")
+      if item.label
+        span.featured= item.label
+      if item.photos
+        span.photo-count= item.photos
+    .property-body
+      h3: a(href=item.url)= item.title
+      .price-line
+        strong(class=unit === "per_month" ? "rent-price" : null)= format.formatPrice(item.price, unit)
+        b= format.formatArea(item.area)
+        if item.ppm
+          span ·
+          span= item.ppm
+      .features
+        if item.bedLabel
+          span
+            svg: use(href="#i-bed")
+            | #{item.bedLabel}
+        if item.bathLabel
+          span
+            svg: use(href="#i-bath")
+            | #{item.bathLabel}
+        span
+          svg: use(href="#i-area")
+          | #{format.formatArea(item.area)}
+      p.location
+        svg: use(href="#i-pin")
+        | #{item.address}
+      .card-footer
+        span
+          svg: use(href="#i-clock")
+          | #{item.posted}
+        - const saved = savedIds.has(item.id)
+        button(type="button" class=saved ? "saved" : null data-save-id=item.id aria-pressed=String(saved) aria-label=saved ? "Bỏ lưu tin" : "Lưu tin")
+          svg: use(href="#i-heart")

@@ -1,0 +1,402 @@
+
+
+.svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* =========================================
+   HEADER STYLES (Đồng bộ theo page2.html)
+   ========================================= */
+.site-header {
+  position: sticky;
+  z-index: 50;
+  top: 0;
+  height: auto;
+  border-bottom: 1px solid var(--color-line);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  font-family: "Be Vietnam Pro", sans-serif;
+  box-shadow: none;
+}
+
+.site-header .container,
+footer .container {
+  width: min(1200px, calc(100% - 40px));
+  margin-inline: auto;
+}
+
+.site-header .header-inner {
+  display: flex;
+  height: 80px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0;
+  gap: 0;
+  /* width/margin lấy từ .site-header .container (căn giữa, tối đa 1200px) */
+}
+
+.site-header .logo,
+footer .logo {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.site-header .logo-icon,
+footer .logo-icon {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--color-primary);
+  color: white;
+  flex-shrink: 0;
+}
+
+.site-header .logo-icon svg,
+footer .logo-icon svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.site-header .logo strong,
+footer .logo strong,
+.site-header .logo small,
+footer .logo small {
+  display: block;
+}
+
+.site-header .logo strong,
+footer .logo strong {
+  color: var(--color-primary);
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  line-height: 1;
+  font-family: "Be Vietnam Pro", sans-serif;
+}
+
+.site-header .logo small,
+footer .logo small {
+  margin-top: 6px;
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.7px;
+  font-family: "Be Vietnam Pro", sans-serif;
+}
+
+.site-header .main-nav {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  gap: 32px;
+}
+
+.site-header .main-nav a {
+  position: relative;
+  display: grid;
+  height: 100%;
+  align-items: center;
+  color: var(--color-text);
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  font-family: "Be Vietnam Pro", sans-serif;
+  transition: color 0.2s;
+}
+
+.site-header .main-nav a::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  content: "";
+  background: var(--color-primary);
+  transform: scaleX(0);
+  transition: transform 0.2s;
+}
+
+.site-header .main-nav a:hover,
+.site-header .main-nav a.active {
+  color: var(--color-primary);
+}
+
+.site-header .main-nav a:hover::after,
+.site-header .main-nav a.active::after {
+  transform: scaleX(1);
+}
+
+.site-header .header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.site-header .icon-button {
+  display: grid;
+  padding: 12px;
+  min-width: 44px;
+  min-height: 44px;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--color-neutral);
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.site-header .icon-button svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.site-header .icon-button:hover,
+.site-header .login-link:hover {
+  background: var(--color-soft);
+}
+
+.site-header .login-link,
+.site-header .post-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  font-family: "Be Vietnam Pro", sans-serif;
+}
+
+.site-header .login-link {
+  padding: 10px 12px;
+  color: var(--color-text);
+}
+
+.site-header .login-link svg,
+.site-header .post-button svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.site-header .post-button {
+  padding: 10px 18px;
+  border: 1px solid var(--color-primary);
+  color: var(--color-primary);
+  background: transparent;
+}
+
+.site-header .post-button:hover {
+  background: var(--color-primary-soft);
+}
+
+.site-header .mobile-nav {
+  position: relative;
+  display: none;
+}
+
+.site-header .mobile-nav summary {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  place-items: center;
+  list-style: none;
+  cursor: pointer;
+}
+
+.site-header .mobile-nav summary::-webkit-details-marker {
+  display: none;
+}
+
+.site-header .mobile-nav summary svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.site-header .mobile-menu {
+  position: absolute;
+  top: 52px;
+  right: 0;
+  width: 280px;
+  padding: 8px 16px;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: white;
+  box-shadow: 0 14px 30px rgba(16, 24, 40, 0.14);
+  z-index: 100;
+}
+
+.site-header .mobile-menu a {
+  display: block;
+  padding: 14px 4px;
+  min-height: 48px;
+  border-bottom: 1px solid var(--color-soft);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text);
+  text-decoration: none;
+  font-family: "Be Vietnam Pro", sans-serif;
+}
+
+.site-header .mobile-menu a:hover,
+.site-header .mobile-menu a.active {
+  color: var(--color-primary);
+}
+
+/* =========================================
+   FOOTER STYLES (Đồng bộ theo page2.html)
+   ========================================= */
+footer {
+  border-top: 1px solid var(--color-line);
+  background: white;
+  color: var(--color-ink);
+  font-family: "Be Vietnam Pro", sans-serif;
+  margin-top: auto;
+  padding: 0;
+  clear: both;
+}
+
+footer .footer-grid {
+  display: grid;
+  grid-template-columns: 1.4fr repeat(3, 1fr);
+  gap: 40px;
+  padding-block: 48px;
+  padding-bottom: 48px;
+  text-align: left;
+}
+
+footer .footer-intro p {
+  max-width: 390px;
+  margin: 17px 0 0;
+  color: var(--color-muted);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+footer .footer-grid .footer-title {
+  margin: 0 0 17px;
+  font-size: 17px;
+  color: var(--color-heading);
+  font-weight: 700;
+}
+
+footer .footer-grid > div:not(:first-child) a {
+  display: block;
+  margin-top: 8px;
+  padding: 6px 0;
+  color: var(--color-muted);
+  font-size: 15px;
+  text-decoration: none;
+}
+
+footer .footer-grid > div:not(:first-child) a:hover {
+  color: var(--color-primary);
+}
+
+footer .copyright {
+  padding: 19px 20px;
+  border-top: 1px solid var(--color-soft);
+  color: var(--color-muted);
+  text-align: center;
+  font-size: 13px;
+  background: white;
+}
+
+/* =========================================
+   RESPONSIVE QUERIES
+   ========================================= */
+@media (max-width: 1024px) {
+  .site-header .main-nav {
+    display: none;
+  }
+
+  .site-header .mobile-nav {
+    display: block;
+  }
+}
+
+@media (max-width: 768px) {
+  .site-header .container,
+  footer .container {
+    width: min(100% - 30px, 1200px);
+  }
+
+  .site-header .header-actions {
+    display: none;
+  }
+
+  footer .footer-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  footer .footer-intro {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 480px) {
+  .site-header .container,
+  footer .container {
+    width: min(100% - 24px, 1200px);
+  }
+
+  .site-header .header-inner {
+    height: 66px;
+  }
+
+  .site-header .logo-icon,
+  footer .logo-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .site-header .logo strong,
+  footer .logo strong {
+    font-size: 21px;
+  }
+
+  .site-header .logo small,
+  footer .logo small {
+    font-size: 11px;
+  }
+
+  footer .footer-grid {
+    grid-template-columns: 1fr;
+  }
+
+  footer .footer-intro {
+    grid-column: auto;
+  }
+}
+
