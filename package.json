@@ -21,6 +21,9 @@
     "create:admin": "node scripts/create-admin.js"
   },
   "license": "ISC",
+  "overrides": {
+    "htmlparser2": "9.1.0"
+  },
   "dependencies": {
     "bcrypt": "^6.0.0",
     "cloudinary": "^2.11.0",
