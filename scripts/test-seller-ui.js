@@ -57,8 +57,8 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   ok((await p.locator('.step.active').getAttribute('data-step')) === '2', 'Sang bước 2 (Địa chỉ)');
   ok(await p.locator('#btn-back').isVisible(), 'Có nút Quay lại ở bước 2');
   await p.click('#btn-next');
-  ok((await p.textContent('#e-province')).length > 0 && (await p.textContent('#e-district')).length > 0, 'Bước 2 thiếu tỉnh/quận: báo lỗi từng ô');
-  await p.selectOption('#f-province', 'ha-noi'); await p.fill('#f-district', 'Cầu Giấy'); await p.fill('#f-ward', 'Phường Dịch Vọng'); await p.fill('#f-street', '12 Trần Duy Hưng');
+  ok((await p.textContent('#e-province')).length > 0 && (await p.textContent('#e-ward')).length > 0, 'Bước 2 thiếu tỉnh/phường: báo lỗi từng ô');
+  await p.selectOption('#f-province', 'ha-noi'); await p.fill('#f-ward', 'Phường Cầu Giấy'); await p.fill('#f-street', 'Số 12 Trần Duy Hưng');
   await p.click('#btn-back');
   ok((await p.locator('.step.active').getAttribute('data-step')) === '1' && (await p.inputValue('#f-propertyType')) === 'apartment', 'Quay lại bước 1 vẫn giữ dữ liệu đã chọn');
   await p.click('#btn-next'); await p.click('#btn-next');
@@ -119,13 +119,13 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   // ---- Bản nháp
   await p.goto(B + '/nguoi-ban/dang-tin');
   await p.selectOption('#f-propertyType', 'house');
-  await p.click('#btn-next'); await p.selectOption('#f-province', 'da-nang'); await p.fill('#f-district', 'Hải Châu'); await p.click('#btn-next');
+  await p.click('#btn-next'); await p.selectOption('#f-province', 'da-nang'); await p.fill('#f-ward', 'Phường Hải Châu'); await p.click('#btn-next');
   await p.fill('#f-title', 'Bản nháp thử nhà phố Đà Nẵng tiện kinh doanh');
   await p.waitForTimeout(1200);
   await p.goto(B + '/nguoi-ban/dang-tin');
   ok(await p.locator('#draft-banner').isVisible(), 'Tải lại trang: hiện banner "bản nháp chưa gửi"');
   await p.click('#draft-restore');
-  ok((await p.inputValue('#f-title')).includes('Bản nháp thử') && (await p.inputValue('#f-district')) === 'Hải Châu', 'Khôi phục bản nháp: điền lại các ô đã nhập');
+  ok((await p.inputValue('#f-title')).includes('Bản nháp thử') && (await p.inputValue('#f-ward')) === 'Phường Hải Châu', 'Khôi phục bản nháp: điền lại các ô đã nhập');
   await p.reload(); await p.click('#draft-discard');
   await p.reload();
   ok(!(await p.locator('#draft-banner').isVisible()), 'Bỏ bản nháp: banner không còn hiện');

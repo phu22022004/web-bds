@@ -26,22 +26,20 @@ async function nominatim(query) {
 function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
 
 // Bỏ prefix hành chính (Phường, Quận...) để Nominatim tìm đúng hơn
-function stripAdmin(s) { return (s || '').replace(/^(phường|xã|thị trấn|quận|huyện|thị xã|thành phố)\s+/i, '').trim(); }
+function stripAdmin(s) { return (s || '').replace(/^(đặc khu|phường|xã|thị trấn|quận|huyện|thị xã|thành phố)\s+/i, '').trim(); }
 function stripNumber(s) { return (s || '').replace(/^\d[\d\s\/\-]*/, '').trim(); }
 
 async function geocodeListing(listing) {
-  const { street, ward, district, province } = listing.address || {};
+  const { street, ward, province } = listing.address || {};
   const st = stripNumber(street || '');
   const wa = stripAdmin(ward || '');
-  const di = stripAdmin(district || '');
   const pr = stripAdmin(province || '');
 
-  // 4 mức fallback: chi tiết → bớt dần
+  // 3 mức fallback: chi tiết → bớt dần (địa chỉ 3 cấp, không còn quận/huyện)
   const queries = [
-    [st, wa, di, pr].filter(Boolean).join(', '),
-    [st, di, pr].filter(Boolean).join(', '),
-    [wa, di, pr].filter(Boolean).join(', '),
-    [di, pr].filter(Boolean).join(', '),
+    [st, wa, pr].filter(Boolean).join(', '),
+    [wa, pr].filter(Boolean).join(', '),
+    [st, pr].filter(Boolean).join(', '),
   ].filter(Boolean);
 
   for (const q of queries) {

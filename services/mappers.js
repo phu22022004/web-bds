@@ -53,7 +53,7 @@ function toProjectCard(p) {
     tag: p.tag,
     typeLabel: PROJECT_TYPES[p.type],
     statusLabel, statusClass,
-    address: format.formatAddress(p.address, ['ward', 'district', 'province']),
+    address: format.formatAddress(p.address, ['ward', 'province']),
     province: p.address && p.address.province,
     provinceSlug: ((p.address && provinceByName[p.address.province]) || {}).slug,
     image: (p.images || [])[0],

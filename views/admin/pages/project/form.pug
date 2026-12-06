@@ -50,14 +50,11 @@ block content
               label(for="province") Tỉnh / Thành phố
               input#province(type="text" name="province" value=(project.address && project.address.province) || '' maxlength="50")
             .af
-              label(for="district") Quận / Huyện
-              input#district(type="text" name="district" value=(project.address && project.address.district) || '' maxlength="50")
+              label(for="ward") Xã / Phường / Đặc khu
+              input#ward(type="text" name="ward" value=(project.address && project.address.ward) || '' maxlength="50")
           .af-row
             .af
-              label(for="ward") Phường / Xã
-              input#ward(type="text" name="ward" value=(project.address && project.address.ward) || '' maxlength="50")
-            .af
-              label(for="street") Đường / Phố
+              label(for="street") Số nhà, đường/ngõ/thôn/tổ
               input#street(type="text" name="street" value=(project.address && project.address.street) || '' maxlength="100")
 
         .admin-form-section

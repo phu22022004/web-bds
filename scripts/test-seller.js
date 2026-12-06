@@ -132,7 +132,7 @@ const pngForm = (name = 'a.png', type = 'image/png', buf = PNG) => { const fd = 
 
     // ============ Tạo tin: kiểm tra dữ liệu ============
     const good = (over = {}) => ({
-      purpose: 'sale', propertyType: 'apartment', province: 'ha-noi', district: 'Cầu Giấy', ward: 'Phường Dịch Vọng', street: '12 Trần Duy Hưng',
+      purpose: 'sale', propertyType: 'apartment', province: 'ha-noi', ward: 'Phường Cầu Giấy', street: 'Số 12 Trần Duy Hưng',
       title: 'Bán căn hộ 2 phòng ngủ view thoáng, full nội thất', description: 'Căn hộ tầng cao, thoáng mát, gần trường học và chợ, sổ đỏ chính chủ.',
       priceValue: '3,5', priceScale: 'billion', area: '85', bedrooms: '2', bathrooms: '2', direction: 'Nam', legal: 'Sổ đỏ/Sổ hồng',
       contactName: 'Người Bán 1', contactPhone: '0912 345 678', images: [u1, u2], ...over,
@@ -140,7 +140,7 @@ const pngForm = (name = 'a.png', type = 'image/png', buf = PNG) => { const fd = 
     r = await A.get('/nguoi-ban/dang-tin');
     r = await A.post('/nguoi-ban/dang-tin', {});
     ok(r.status === 400, 'Đăng tin form rỗng -> 400');
-    ['Vui lòng chọn loại tin', 'Vui lòng chọn tỉnh', 'Vui lòng nhập quận', 'Tiêu đề cần ít nhất 10', 'Mô tả cần ít nhất 30', 'Vui lòng nhập giá', 'Diện tích phải từ', 'tải lên ít nhất 1 ảnh', 'Vui lòng nhập tên người liên hệ', 'Số điện thoại phải có 10'].forEach((m) => ok(r.text.includes(m), `Lỗi tiếng Việt: "${m}"`));
+    ['Vui lòng chọn loại tin', 'Vui lòng chọn tỉnh', 'Vui lòng nhập xã', 'Tiêu đề cần ít nhất 10', 'Mô tả cần ít nhất 30', 'Vui lòng nhập giá', 'Diện tích phải từ', 'tải lên ít nhất 1 ảnh', 'Vui lòng nhập tên người liên hệ', 'Số điện thoại phải có 10'].forEach((m) => ok(r.text.includes(m), `Lỗi tiếng Việt: "${m}"`));
     r = await A.post('/nguoi-ban/dang-tin', good({ title: 'Ngắn', priceValue: '0' }));
     ok(r.text.includes('data-start-step="3"'), 'Lỗi ở bước 3 -> mở lại đúng bước 3');
     ok(r.text.includes('value="Ngắn"') && r.text.includes('Căn hộ tầng cao'), 'Giữ lại dữ liệu đã nhập khi có lỗi');
@@ -172,7 +172,7 @@ const pngForm = (name = 'a.png', type = 'image/png', buf = PNG) => { const fd = 
     ok(r.text.includes('Đăng tin thành công') && tabCount(r.text, 'Chờ duyệt') === 1, 'Hiện thông báo thành công, tab Chờ duyệt = 1');
     let l1 = await Listing.findOne({ user: uA._id }).lean();
     ok(l1.status === 'pending' && /^NV3\d{5}$/.test(l1.code) && l1.slug && l1.price === 3.5e9 && l1.priceUnit === 'total', `Tin ở trạng thái pending, mã ${l1.code}, giá 3,5 tỷ`);
-    ok(l1.address.province === 'Hà Nội' && l1.address.district === 'Cầu Giấy' && l1.images.length === 2 && l1.contact.phone === '0912345678', 'Địa chỉ, ảnh, SĐT chuẩn hóa lưu đúng');
+    ok(l1.address.province === 'Hà Nội' && l1.address.ward === 'Phường Cầu Giấy' && l1.images.length === 2 && l1.contact.phone === '0912345678', 'Địa chỉ, ảnh, SĐT chuẩn hóa lưu đúng');
     ok(String(l1.user) === String(uA._id) && l1.createdBy.account_id === String(uA._id), 'Gắn đúng chủ tin (user, createdBy)');
     r = await anon.get(`/nha-dat-ban/${l1.slug}`);
     ok(r.status === 404, 'Tin chờ duyệt KHÔNG hiển thị công khai (404)');
@@ -234,7 +234,7 @@ const pngForm = (name = 'a.png', type = 'image/png', buf = PNG) => { const fd = 
     ok(/class="bell-badge"[^>]*>2</.test(r.text), 'Chuông thông báo có badge 2 (1 bị từ chối + 1 sắp hết hạn)');
 
     // Phân trang
-    for (let i = 0; i < 6; i++) await Listing.create({ purpose: 'sale', propertyType: 'house', title: `Tin phân trang thử số ${i}`, price: 1e9, area: 50, address: { province: 'Hà Nội', district: 'X' }, status: 'pending', user: uA._id, code: `NV3PG${i}` });
+    for (let i = 0; i < 6; i++) await Listing.create({ purpose: 'sale', propertyType: 'house', title: `Tin phân trang thử số ${i}`, price: 1e9, area: 50, address: { province: 'Hà Nội', ward: 'Phường Cầu Giấy' }, status: 'pending', user: uA._id, code: `NV3PG${i}` });
     r = await A.get('/nguoi-ban/tin-dang');
     ok((r.text.match(/class="s-row"/g) || []).length === 10 && r.text.includes('class="pagination"'), 'Trang 1 có 10 tin + thanh phân trang');
     r = await A.get('/nguoi-ban/tin-dang?page=2');

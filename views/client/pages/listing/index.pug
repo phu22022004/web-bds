@@ -54,6 +54,8 @@ block content
           +options(bedroomOptions, params.bedrooms, "Số phòng ngủ")
         select(name="floors" aria-label="Số tầng")
           +options(floorOptions, params.floors, "Số tầng")
+        select(name="direction" aria-label="Hướng nhà")
+          +options(directionOptions, params.direction, "Hướng nhà")
         a.more-filter(href=basePath)
           svg: use(href="#i-filter")
           | Xóa bộ lọc

@@ -299,7 +299,7 @@ Làm ở **GĐ1b**, sau khi GĐ1 xong. Mỗi mục cần ảnh chụp trước v
 
 ## 8. Data model (đề xuất, xác nhận ở GĐ0)
 
-- **Listing:** `purpose` (sale | rent), `propertyType`, `title`, `slug`, `code` (mã tin), `description`, `price`, `priceUnit` (total | per_m2 | per_month | negotiable), `area`, `address { province, district, ward, street }`, `bedrooms`, `bathrooms`, `direction`, `legal`, `images[]`, `project` (ref), `contact { name, phone }`, `status` (draft | pending | scheduled | active | hidden | expired | rejected), `rejectReason`, `publishAt`, `expiresAt`, `views`, `user` (ref), cộng các trường xóa mềm và lịch sử.
+- **Listing:** `purpose` (sale | rent), `propertyType`, `title`, `slug`, `code` (mã tin), `description`, `price`, `priceUnit` (total | per_m2 | per_month | negotiable), `area`, `address { province, ward, street }` (địa chỉ 3 cấp từ 1/7/2025: tỉnh/thành phố, xã/phường/đặc khu, số nhà + đường/ngõ/thôn/tổ — bỏ cấp quận/huyện), `bedrooms`, `bathrooms`, `direction`, `legal`, `images[]`, `project` (ref), `contact { name, phone }`, `status` (draft | pending | scheduled | active | hidden | expired | rejected), `rejectReason`, `publishAt`, `expiresAt`, `views`, `user` (ref), cộng các trường xóa mềm và lịch sử.
   - "Sắp hết hạn" **không phải trạng thái lưu trong DB**: tính từ `status = active` và `expiresAt` còn ≤ 3 ngày.
   - Tin hết hạn: job hoặc query cập nhật `active` thành `expired` khi `expiresAt < now`.
 - **Project:** `name`, `slug`, `status` (selling | upcoming | handed_over), `developer`, `address`, `areaRange`, `priceRange`, `images[]`, `description`, `featured`.

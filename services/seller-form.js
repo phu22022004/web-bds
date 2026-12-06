@@ -19,7 +19,7 @@ function toFormValues(l) {
     purpose: l.purpose,
     propertyType: l.propertyType,
     province: (provinceByName[a.province] || {}).slug || '',
-    district: a.district || '', ward: a.ward || '', street: a.street || '',
+    ward: a.ward || '', street: a.street || '',
     title: l.title, description: l.description || '',
     priceValue: priceValue.replace('.', ','), priceScale, negotiable,
     area: l.area ? String(l.area).replace('.', ',') : '',

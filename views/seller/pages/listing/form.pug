@@ -82,9 +82,8 @@ block content
       fieldset.step(data-step="2")
         legend Địa chỉ bất động sản
         +field({ name: "province", label: "Tỉnh / Thành phố", kind: "select", placeholder: "Chọn tỉnh / thành phố", options: opts.provinces })
-        +field({ name: "district", label: "Quận / Huyện", placeholder: "Ví dụ: Cầu Giấy", maxlength: 60 })
-        +field({ name: "ward", label: "Phường / Xã", placeholder: "Ví dụ: Phường Dịch Vọng", maxlength: 60, optional: true })
-        +field({ name: "street", label: "Số nhà, tên đường", placeholder: "Ví dụ: 12 Trần Duy Hưng", maxlength: 80, optional: true })
+        +field({ name: "ward", label: "Xã / Phường / Đặc khu", placeholder: "Ví dụ: Phường Cầu Giấy", maxlength: 60 })
+        +field({ name: "street", label: "Số nhà, đường/ngõ/thôn/tổ", placeholder: "Ví dụ: Số 3, đường Cầu Giấy", maxlength: 80, optional: true })
         .s-field
           span.label-text Vị trí trên bản đồ #[span.optional (không bắt buộc)]
           .geocode-row

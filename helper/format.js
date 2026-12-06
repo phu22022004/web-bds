@@ -51,14 +51,14 @@ function formatPricePerM2(price, area) {
   return `${(Math.round(per / 1000) * 1000).toLocaleString('vi-VN')} đ/m²`;
 }
 
-// formatAddress({ district, province }) -> "Thủ Đức, Hồ Chí Minh". parts: các phần muốn hiện, theo thứ tự.
-function formatAddress(address = {}, parts = ['district', 'province']) {
+// formatAddress({ ward, province }) -> "Cầu Giấy, Hà Nội". parts: các phần muốn hiện, theo thứ tự.
+function formatAddress(address = {}, parts = ['ward', 'province']) {
   return parts.map((p) => address[p]).filter(Boolean).join(', ');
 }
 
-// Địa chỉ đầy đủ: "Đường A, Phường B, Quận C, Tỉnh D"
+// Địa chỉ đầy đủ 3 cấp: "Số 3 Cầu Giấy, Phường Cầu Giấy, Thành phố Hà Nội"
 function formatFullAddress(address = {}) {
-  return formatAddress(address, ['street', 'ward', 'district', 'province']);
+  return formatAddress(address, ['street', 'ward', 'province']);
 }
 
 // maskPhone('0912345678') -> "0912 345 ***" (che 3 số cuối, chỉ hiện đủ khi người xem bấm)

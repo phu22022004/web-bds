@@ -21,17 +21,31 @@ const TYPES_BY_PURPOSE = {
 
 // Tỉnh thành (slug dùng trên URL, name lưu trong DB). image: ảnh ô "theo địa điểm" ở trang chủ.
 const unsplash = (id) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=600&q=80`;
-const PROVINCES = [
-  { slug: 'ha-noi', name: 'Hà Nội', image: unsplash('photo-1583417319070-4a69db38a482') },
-  { slug: 'ho-chi-minh', name: 'Hồ Chí Minh', image: unsplash('photo-1521019795854-14e15f600980') },
-  { slug: 'da-nang', name: 'Đà Nẵng', image: unsplash('photo-1535952548450-d7447587e733') },
-  { slug: 'binh-duong', name: 'Bình Dương', image: unsplash('photo-1689850312463-53e0cf7e1dfa') },
-  { slug: 'dong-nai', name: 'Đồng Nai', image: unsplash('photo-1509030450996-dd1a26dda07a') },
-  { slug: 'hai-phong', name: 'Hải Phòng', image: unsplash('photo-1558156827-5a746940d09f') },
-  { slug: 'khanh-hoa', name: 'Khánh Hòa', image: unsplash('photo-1590855639250-5e9a52395cc9') },
-  { slug: 'long-an', name: 'Long An', image: unsplash('photo-1762792013200-d474b123e1b8') },
-  { slug: 'ha-nam', name: 'Hà Nam', image: unsplash('photo-1586320416601-217f2be29f67') },
+// Ảnh minh họa dùng lại theo vòng cho mọi tỉnh/thành (các id ảnh có sẵn từ Unsplash)
+const PROVINCE_IMAGES = [
+  'photo-1583417319070-4a69db38a482', 'photo-1521019795854-14e15f600980', 'photo-1558156827-5a746940d09f',
+  'photo-1535952548450-d7447587e733', 'photo-1509030450996-dd1a26dda07a', 'photo-1590855639250-5e9a52395cc9',
+  'photo-1586320416601-217f2be29f67', 'photo-1762792013200-d474b123e1b8', 'photo-1689850312463-53e0cf7e1dfa',
 ];
+// 34 đơn vị hành chính cấp tỉnh từ 1/7/2025 (6 thành phố trực thuộc TW + 28 tỉnh).
+// Địa chỉ còn 3 cấp: [số nhà/đường] - [xã/phường/đặc khu] - [tỉnh/thành phố], bỏ cấp quận/huyện.
+const PROVINCE_LIST = [
+  ['ha-noi', 'Hà Nội'], ['ho-chi-minh', 'Hồ Chí Minh'], ['hai-phong', 'Hải Phòng'],
+  ['da-nang', 'Đà Nẵng'], ['can-tho', 'Cần Thơ'], ['hue', 'Huế'],
+  ['lai-chau', 'Lai Châu'], ['dien-bien', 'Điện Biên'], ['son-la', 'Sơn La'],
+  ['lang-son', 'Lạng Sơn'], ['cao-bang', 'Cao Bằng'], ['tuyen-quang', 'Tuyên Quang'],
+  ['lao-cai', 'Lào Cai'], ['thai-nguyen', 'Thái Nguyên'], ['phu-tho', 'Phú Thọ'],
+  ['bac-ninh', 'Bắc Ninh'], ['hung-yen', 'Hưng Yên'], ['ninh-binh', 'Ninh Bình'],
+  ['quang-ninh', 'Quảng Ninh'], ['thanh-hoa', 'Thanh Hóa'], ['nghe-an', 'Nghệ An'],
+  ['ha-tinh', 'Hà Tĩnh'], ['quang-tri', 'Quảng Trị'], ['quang-ngai', 'Quảng Ngãi'],
+  ['gia-lai', 'Gia Lai'], ['khanh-hoa', 'Khánh Hòa'], ['lam-dong', 'Lâm Đồng'],
+  ['dak-lak', 'Đắk Lắk'], ['dong-nai', 'Đồng Nai'], ['tay-ninh', 'Tây Ninh'],
+  ['dong-thap', 'Đồng Tháp'], ['an-giang', 'An Giang'], ['vinh-long', 'Vĩnh Long'],
+  ['ca-mau', 'Cà Mau'],
+];
+const PROVINCES = PROVINCE_LIST.map(([slug, name], i) => ({
+  slug, name, image: unsplash(PROVINCE_IMAGES[i % PROVINCE_IMAGES.length]),
+}));
 const provinceBySlug = Object.fromEntries(PROVINCES.map((p) => [p.slug, p]));
 const provinceByName = Object.fromEntries(PROVINCES.map((p) => [p.name, p]));
 

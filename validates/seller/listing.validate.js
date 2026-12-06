@@ -29,7 +29,6 @@ module.exports = (body = {}, userId) => {
     packageType: PACKAGE_KEYS.includes(str(body.packageType)) ? str(body.packageType) : 'thuong',
     propertyType: str(body.propertyType),
     province: str(body.province),
-    district: oneLine(body.district),
     ward: oneLine(body.ward),
     street: oneLine(body.street),
     title: oneLine(body.title),
@@ -59,9 +58,8 @@ module.exports = (body = {}, userId) => {
   // Bước 2: địa chỉ
   const prov = provinceBySlug[values.province];
   if (!prov) errors.province = 'Vui lòng chọn tỉnh / thành phố';
-  if (values.district.length < 2) errors.district = 'Vui lòng nhập quận / huyện';
-  else if (values.district.length > 60) errors.district = 'Quận / huyện không được dài quá 60 ký tự';
-  if (values.ward.length > 60) errors.ward = 'Phường / xã không được dài quá 60 ký tự';
+  if (values.ward.length < 2) errors.ward = 'Vui lòng nhập xã / phường / đặc khu';
+  else if (values.ward.length > 60) errors.ward = 'Xã / phường / đặc khu không được dài quá 60 ký tự';
   if (values.street.length > 80) errors.street = 'Tên đường không được dài quá 80 ký tự';
 
   // Bước 3: thông tin chính
@@ -128,7 +126,7 @@ module.exports = (body = {}, userId) => {
         price,
         priceUnit,
         area,
-        address: { province: prov.name, district: values.district, ward: values.ward || undefined, street: values.street || undefined },
+        address: { province: prov.name, ward: values.ward, street: values.street || undefined },
         bedrooms: bedrooms === null ? undefined : bedrooms,
         bathrooms: bathrooms === null ? undefined : bathrooms,
         floors: floors === null ? 0 : floors,
@@ -145,7 +143,7 @@ module.exports = (body = {}, userId) => {
 // Bước nào chứa trường lỗi (để mở lại đúng bước khi server báo lỗi)
 module.exports.STEP_OF = {
   purpose: 1, propertyType: 1, packageType: 1,
-  province: 2, district: 2, ward: 2, street: 2,
+  province: 2, ward: 2, street: 2,
   title: 3, description: 3, priceValue: 3, area: 3, bedrooms: 3, bathrooms: 3, floors: 3, direction: 3, legal: 3, publishAt: 3,
   images: 4,
   contactName: 5, contactPhone: 5,

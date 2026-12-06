@@ -54,7 +54,7 @@
   var geocodeStatus = document.getElementById('geocode-status');
   if (geocodeBtn && geocodeStatus) {
     // Bỏ tiền tố hành chính và số nhà để Nominatim tìm chính xác hơn
-    var stripAdmin = function (s) { return s.replace(/^(phường|xã|thị trấn|quận|huyện|thị xã|thành phố)\s+/i, '').trim(); };
+    var stripAdmin = function (s) { return s.replace(/^(đặc khu|phường|xã|thị trấn|quận|huyện|thị xã|thành phố)\s+/i, '').trim(); };
     var stripNumber = function (s) { return s.replace(/^\d[\d\s\/\-]*/,'').trim(); }; // "12 Trần Duy Hưng" -> "Trần Duy Hưng"
 
     var nominatimFetch = function (q) {
@@ -66,11 +66,10 @@
     geocodeBtn.addEventListener('click', function () {
       var provOpt = el('province') && el('province').options[el('province').selectedIndex];
       var prov = provOpt && provOpt.value ? provOpt.textContent : '';
-      var district = stripAdmin(val('district'));
       var ward = stripAdmin(val('ward'));
       var street = stripNumber(val('street'));
 
-      if (!district && !prov) {
+      if (!ward && !prov) {
         geocodeStatus.className = 'err'; geocodeStatus.textContent = 'Vui lòng nhập địa chỉ trước khi tìm vị trí.';
         return;
       }
@@ -78,17 +77,16 @@
       geocodeBtn.disabled = true;
       geocodeStatus.className = ''; geocodeStatus.textContent = 'Đang tìm vị trí...';
 
-      // Thử lần lượt: đầy đủ → bỏ số nhà → bỏ phường → chỉ quận+tỉnh
+      // Thử lần lượt: đầy đủ → bỏ số nhà → chỉ xã/phường+tỉnh
       var queries = [];
-      if (street && ward && district && prov) queries.push([street, ward, district, prov].join(', '));
-      if (street && district && prov) queries.push([street, district, prov].join(', '));
-      if (ward && district && prov) queries.push([ward, district, prov].join(', '));
-      if (district && prov) queries.push([district, prov].join(', '));
+      if (street && ward && prov) queries.push([street, ward, prov].join(', '));
+      if (ward && prov) queries.push([ward, prov].join(', '));
+      if (street && prov) queries.push([street, prov].join(', '));
 
       var tryNext = function (i) {
         if (i >= queries.length) {
           geocodeStatus.className = 'err';
-          geocodeStatus.textContent = 'Không tìm thấy vị trí. Thử nhập địa chỉ cụ thể hơn hoặc bỏ tiền tố "Phường/Quận".';
+          geocodeStatus.textContent = 'Không tìm thấy vị trí. Thử nhập địa chỉ cụ thể hơn hoặc bỏ tiền tố "Xã/Phường".';
           geocodeBtn.disabled = false;
           return;
         }
@@ -155,7 +153,7 @@
     2: function () {
       var e = {};
       if (!val('province')) e.province = 'Vui lòng chọn tỉnh / thành phố';
-      if (val('district').length < 2) e.district = 'Vui lòng nhập quận / huyện';
+      if (val('ward').length < 2) e.ward = 'Vui lòng nhập xã / phường / đặc khu';
       return e;
     },
     3: function () {
@@ -188,7 +186,7 @@
       return e;
     },
   };
-  var FIELDS = { 1: ['propertyType'], 2: ['province', 'district'], 3: ['title', 'description', 'priceValue', 'area', 'floors'], 4: ['images'], 5: ['contactName', 'contactPhone'] };
+  var FIELDS = { 1: ['propertyType'], 2: ['province', 'ward'], 3: ['title', 'description', 'priceValue', 'area', 'floors'], 4: ['images'], 5: ['contactName', 'contactPhone'] };
 
   function validateStep(n, focus) {
     var errs = VALIDATORS[n]();
@@ -267,7 +265,7 @@
     var rows = [
       ['Loại tin', (rent ? 'Cho thuê' : 'Bán') + ' · ' + (el('propertyType').selectedOptions[0] || {}).textContent],
       ['Gói tin', PKG_LABELS[pkgType()] || pkgType()],
-      ['Địa chỉ', [val('street'), val('ward'), val('district'), prov ? prov.textContent : ''].filter(Boolean).join(', ')],
+      ['Địa chỉ', [val('street'), val('ward'), prov ? prov.textContent : ''].filter(Boolean).join(', ')],
       ['Tiêu đề', val('title')],
       ['Giá · Diện tích', price + ' · ' + val('area') + ' m²'],
       ['Số ảnh', String($$('#thumbs .thumb').length)],
@@ -338,14 +336,14 @@
 
   // ---------------- Tự lưu nháp (localStorage, theo tài khoản; chỉ khi đăng tin mới) ----------------
   var banner = $('#draft-banner');
-  var TEXT_FIELDS = ['propertyType', 'province', 'district', 'ward', 'street', 'title', 'description', 'priceValue', 'priceScale', 'area', 'bedrooms', 'bathrooms', 'floors', 'direction', 'legal', 'publishAt', 'contactName', 'contactPhone', 'lat', 'lng'];
+  var TEXT_FIELDS = ['propertyType', 'province', 'ward', 'street', 'title', 'description', 'priceValue', 'priceScale', 'area', 'bedrooms', 'bathrooms', 'floors', 'direction', 'legal', 'publishAt', 'contactName', 'contactPhone', 'lat', 'lng'];
   var timer;
   function snapshot() {
     var d = { purpose: purpose(), packageType: pkgType(), negotiable: el('negotiable').checked, images: $$('#thumbs .thumb').map(function (t) { return t.getAttribute('data-url'); }) };
     TEXT_FIELDS.forEach(function (f) { d[f] = el(f) ? el(f).value : ''; });
     return d;
   }
-  function hasContent(d) { return !!(d.title || d.description || d.district || d.priceValue || d.images.length); }
+  function hasContent(d) { return !!(d.title || d.description || d.ward || d.priceValue || d.images.length); }
   function saveDraft() {
     if (isEdit) return;
     clearTimeout(timer);

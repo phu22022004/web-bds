@@ -9,7 +9,7 @@ const projectSchema = new mongoose.Schema(
     status: { type: String, enum: ['selling', 'upcoming', 'handed_over'], default: 'selling' },
     type: { type: String, enum: ['apartment', 'urban', 'complex'], default: 'apartment' },
     developer: String, // chủ đầu tư
-    address: { province: String, district: String, ward: String, street: String },
+    address: { province: String, ward: String, street: String },
     areaRange: String, // ví dụ "45 – 120 m²"
     priceRange: String, // ví dụ "Từ 3,2 tỷ"
     images: [String],

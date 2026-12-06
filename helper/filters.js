@@ -1,6 +1,6 @@
 // Đọc và kiểm tra tham số lọc từ query string, đổi sang điều kiện truy vấn Mongo.
 // Mọi giá trị đều được so với danh sách cho phép (whitelist) nên không thể chèn toán tử Mongo từ URL.
-const { PROPERTY_TYPES, TYPES_BY_PURPOSE, provinceBySlug } = require('./constants');
+const { PROPERTY_TYPES, TYPES_BY_PURPOSE, provinceBySlug, DIRECTIONS } = require('./constants');
 
 const TY = 1e9;
 const TR = 1e6;
@@ -74,7 +74,7 @@ function buildListingQuery(purpose, query = {}) {
   if (keyword) {
     params.keyword = keyword;
     const re = new RegExp(escapeRegex(keyword), 'i');
-    filter.$or = [{ title: re }, { 'address.province': re }, { 'address.district': re }, { 'address.ward': re }, { 'address.street': re }];
+    filter.$or = [{ title: re }, { 'address.province': re }, { 'address.ward': re }, { 'address.street': re }];
   }
 
   const type = str(query.propertyType);
@@ -98,6 +98,9 @@ function buildListingQuery(purpose, query = {}) {
     filter.floors = floor.max !== undefined ? { $gte: floor.min, $lte: floor.max } : { $gte: floor.min };
   }
 
+  const direction = str(query.direction);
+  if (DIRECTIONS.includes(direction)) { params.direction = direction; filter.direction = direction; }
+
   const sortKey = SORTS[str(query.sort)] ? str(query.sort) : 'newest';
   if (sortKey !== 'newest') params.sort = sortKey;
 
@@ -114,7 +117,7 @@ function buildProjectQuery(query = {}) {
   if (keyword) {
     params.keyword = keyword;
     const re = new RegExp(escapeRegex(keyword), 'i');
-    filter.$or = [{ name: re }, { developer: re }, { 'address.province': re }, { 'address.district': re }, { 'address.ward': re }];
+    filter.$or = [{ name: re }, { developer: re }, { 'address.province': re }, { 'address.ward': re }];
   }
   const prov = provinceBySlug[str(query.province)];
   if (prov) { params.province = prov.slug; filter['address.province'] = prov.name; }
@@ -139,6 +142,6 @@ function buildNewsQuery(query = {}) {
 }
 
 module.exports = {
-  PRICE_RANGES, AREA_RANGES, BEDROOMS, FLOORS, PROPERTY_TYPES, escapeRegex,
+  PRICE_RANGES, AREA_RANGES, BEDROOMS, FLOORS, DIRECTIONS, PROPERTY_TYPES, escapeRegex,
   buildListingQuery, buildProjectQuery, buildNewsQuery,
 };

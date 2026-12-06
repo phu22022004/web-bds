@@ -100,6 +100,7 @@ module.exports.getListingPage = async (purpose, query) => {
     areaOptions: AREA_RANGES,
     bedroomOptions: BEDROOMS,
     floorOptions: FLOORS,
+    directionOptions: DIRECTIONS.map((d) => ({ value: d, label: d })),
     regions: regions.map((r) => ({ ...r, url: `${BASE[purpose]}?province=${r.slug}` })),
     news: news.map((n) => ({ title: n.title, url: `/tin-tuc/${n.slug}` })),
     hasFilter: Object.keys(params).some((k) => k !== 'sort'),

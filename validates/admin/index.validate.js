@@ -29,7 +29,6 @@ module.exports.validateProject = (body) => {
       type: ['apartment', 'urban', 'complex'].includes(body.type) ? body.type : 'apartment',
       address: {
         province: (body.province || '').trim(),
-        district: (body.district || '').trim(),
         ward: (body.ward || '').trim(),
         street: (body.street || '').trim(),
       },

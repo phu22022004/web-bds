@@ -15,21 +15,22 @@ const now = Date.now();
 
 // ------------------------------------------------------------------ DỰ ÁN
 const PROJECT_IMGS = ['photo-1768364635394-a3832eb6b815', 'photo-1768364635456-b2b6f11e8013', 'photo-1768364635906-074df30f5b4c', 'photo-1774516793216-ac0cf37ae405'];
+// [tên, loại, trạng thái, tỉnh/TP, xã/phường/đặc khu, chủ đầu tư, diện tích, giá, tag, nổi bật, mô tả]
 const projectData = [
-  ['Sông Xanh Residence', 'apartment', 'selling', 'Hồ Chí Minh', 'TP. Thủ Đức', 'Phường An Phú', 'Công ty CP Địa ốc Bình Minh', '45 – 120 m²', 'Từ 3,2 tỷ', 'Nổi bật', true, 'Khu căn hộ cao cấp ven sông sở hữu không gian sống riêng tư, hệ tiện ích khép kín và kết nối thuận tiện đến trung tâm thành phố.'],
-  ['Hồ Sen Urban City', 'urban', 'selling', 'Hà Nam', 'TP. Phủ Lý', 'Phường Lam Hạ', 'Tập đoàn An Cư Land', '75 – 200 m²', 'Từ 2,1 tỷ', 'Mới', true, 'Đại đô thị nghỉ dưỡng quy mô lớn với công viên trung tâm, quảng trường và hệ sinh thái tiện ích đa dạng cho mọi thế hệ.'],
-  ['Thung Lũng Xanh Green City', 'urban', 'upcoming', 'Long An', 'Đức Hòa', 'Thị trấn Hậu Nghĩa', 'Công ty TNHH Phát triển Đô thị Hoa Sen', '60 – 180 m²', 'Từ 1,8 tỷ', null, true, 'Thành phố xanh phía Tây với quy hoạch đồng bộ, kiến tạo chuẩn sống hiện đại trong không gian thiên nhiên rộng mở.'],
-  ['Kênh Đào Global Park', 'complex', 'selling', 'Hồ Chí Minh', 'TP. Thủ Đức', 'Phường An Phú', 'Công ty CP Bất động sản Thịnh Vượng Việt', '50 – 250 m²', 'Từ 4,5 tỷ', null, true, 'Khu đô thị phức hợp với kênh đào cảnh quan, dãy nhà phố thương mại và chuỗi tiện ích sôi động.'],
-  ['Ánh Dương Tower', 'apartment', 'selling', 'Hà Nội', 'Cầu Giấy', 'Phường Dịch Vọng', 'Công ty CP Địa ốc Bình Minh', '55 – 110 m²', 'Từ 3,8 tỷ', null, false, 'Tòa tháp căn hộ giữa trung tâm, thiết kế nhiều ánh sáng tự nhiên, gần trường học, bệnh viện và tuyến metro.'],
-  ['Cát Vàng Beach Villas', 'complex', 'upcoming', 'Đà Nẵng', 'Ngũ Hành Sơn', 'Phường Hòa Hải', 'Tập đoàn An Cư Land', '200 – 450 m²', 'Từ 14 tỷ', 'Mới', false, 'Quần thể biệt thự biển với hồ bơi riêng, phù hợp ở và khai thác du lịch lưu trú.'],
-  ['Bình An Garden', 'apartment', 'selling', 'Bình Dương', 'Thuận An', 'Phường Bình Chuẩn', 'Công ty CP Bất động sản Thịnh Vượng Việt', '48 – 85 m²', 'Từ 1,6 tỷ', null, false, 'Tổ hợp căn hộ vườn dành cho gia đình trẻ, gần khu công nghiệp và trung tâm hành chính.'],
-  ['Đông Phương Complex', 'complex', 'selling', 'Đồng Nai', 'Biên Hòa', 'Phường Tân Hiệp', 'Công ty TNHH Phát triển Đô thị Hoa Sen', '60 – 160 m²', 'Từ 2,4 tỷ', null, false, 'Khu phức hợp thương mại, nhà ở và công viên nội khu, kết nối cao tốc và sân bay.'],
-  ['Vịnh Ngọc Residence', 'apartment', 'handed_over', 'Hải Phòng', 'Lê Chân', 'Phường An Biên', 'Công ty CP Địa ốc Bình Minh', '52 – 130 m²', 'Từ 2,9 tỷ', null, false, 'Dự án đã bàn giao, cư dân đã vào ở, đầy đủ tiện ích hồ bơi, phòng gym và khu vui chơi trẻ em.'],
-  ['Sunrise Bay Nha Trang', 'apartment', 'selling', 'Khánh Hòa', 'Nha Trang', 'Phường Vĩnh Hải', 'Tập đoàn An Cư Land', '40 – 95 m²', 'Từ 2,2 tỷ', null, false, 'Căn hộ view vịnh, thích hợp nghỉ dưỡng và cho thuê, cách bãi biển vài phút đi bộ.'],
-  ['Riverside Park Long Biên', 'urban', 'upcoming', 'Hà Nội', 'Long Biên', 'Phường Phúc Lợi', 'Công ty CP Bất động sản Thịnh Vượng Việt', '70 – 190 m²', 'Từ 5,1 tỷ', null, false, 'Khu đô thị ven sông Hồng với công viên bờ kè, trường quốc tế và trung tâm thương mại.'],
-  ['Sen Hồng City', 'urban', 'selling', 'Hồ Chí Minh', 'TP. Thủ Đức', 'Phường Long Thạnh Mỹ', 'Công ty TNHH Phát triển Đô thị Hoa Sen', '60 – 150 m²', 'Từ 3,0 tỷ', null, false, 'Khu đô thị xanh gần ga metro, nhiều công viên nội khu và đường đi bộ ven kênh.'],
-  ['An Phát Lakeside', 'urban', 'handed_over', 'Hà Nam', 'TP. Phủ Lý', 'Phường Thanh Châu', 'Tập đoàn An Cư Land', '80 – 220 m²', 'Từ 1,9 tỷ', null, false, 'Khu nhà ở ven hồ đã hoàn thiện hạ tầng, an ninh 24/7 và nhiều tiện ích cộng đồng.'],
-  ['Tây Hồ Heritage', 'complex', 'upcoming', 'Hà Nội', 'Tây Hồ', 'Phường Quảng An', 'Công ty CP Địa ốc Bình Minh', '85 – 300 m²', 'Từ 9,5 tỷ', 'Mới', false, 'Quần thể căn hộ và biệt thự cao cấp cạnh Hồ Tây, thiết kế cảm hứng kiến trúc truyền thống.'],
+  ['Sông Xanh Residence', 'apartment', 'selling', 'Hồ Chí Minh', 'Phường An Phú', 'Công ty CP Địa ốc Bình Minh', '45 – 120 m²', 'Từ 3,2 tỷ', 'Nổi bật', true, 'Khu căn hộ cao cấp ven sông sở hữu không gian sống riêng tư, hệ tiện ích khép kín và kết nối thuận tiện đến trung tâm thành phố.'],
+  ['Hồ Sen Urban City', 'urban', 'selling', 'Ninh Bình', 'Phường Lam Hạ', 'Tập đoàn An Cư Land', '75 – 200 m²', 'Từ 2,1 tỷ', 'Mới', true, 'Đại đô thị nghỉ dưỡng quy mô lớn với công viên trung tâm, quảng trường và hệ sinh thái tiện ích đa dạng cho mọi thế hệ.'],
+  ['Thung Lũng Xanh Green City', 'urban', 'upcoming', 'Tây Ninh', 'Xã Hậu Nghĩa', 'Công ty TNHH Phát triển Đô thị Hoa Sen', '60 – 180 m²', 'Từ 1,8 tỷ', null, true, 'Thành phố xanh phía Tây với quy hoạch đồng bộ, kiến tạo chuẩn sống hiện đại trong không gian thiên nhiên rộng mở.'],
+  ['Kênh Đào Global Park', 'complex', 'selling', 'Hồ Chí Minh', 'Phường An Phú', 'Công ty CP Bất động sản Thịnh Vượng Việt', '50 – 250 m²', 'Từ 4,5 tỷ', null, true, 'Khu đô thị phức hợp với kênh đào cảnh quan, dãy nhà phố thương mại và chuỗi tiện ích sôi động.'],
+  ['Ánh Dương Tower', 'apartment', 'selling', 'Hà Nội', 'Phường Dịch Vọng', 'Công ty CP Địa ốc Bình Minh', '55 – 110 m²', 'Từ 3,8 tỷ', null, false, 'Tòa tháp căn hộ giữa trung tâm, thiết kế nhiều ánh sáng tự nhiên, gần trường học, bệnh viện và tuyến metro.'],
+  ['Cát Vàng Beach Villas', 'complex', 'upcoming', 'Đà Nẵng', 'Phường Hòa Hải', 'Tập đoàn An Cư Land', '200 – 450 m²', 'Từ 14 tỷ', 'Mới', false, 'Quần thể biệt thự biển với hồ bơi riêng, phù hợp ở và khai thác du lịch lưu trú.'],
+  ['Bình An Garden', 'apartment', 'selling', 'Hồ Chí Minh', 'Phường Bình Chuẩn', 'Công ty CP Bất động sản Thịnh Vượng Việt', '48 – 85 m²', 'Từ 1,6 tỷ', null, false, 'Tổ hợp căn hộ vườn dành cho gia đình trẻ, gần khu công nghiệp và trung tâm hành chính.'],
+  ['Đông Phương Complex', 'complex', 'selling', 'Đồng Nai', 'Phường Tân Hiệp', 'Công ty TNHH Phát triển Đô thị Hoa Sen', '60 – 160 m²', 'Từ 2,4 tỷ', null, false, 'Khu phức hợp thương mại, nhà ở và công viên nội khu, kết nối cao tốc và sân bay.'],
+  ['Vịnh Ngọc Residence', 'apartment', 'handed_over', 'Hải Phòng', 'Phường An Biên', 'Công ty CP Địa ốc Bình Minh', '52 – 130 m²', 'Từ 2,9 tỷ', null, false, 'Dự án đã bàn giao, cư dân đã vào ở, đầy đủ tiện ích hồ bơi, phòng gym và khu vui chơi trẻ em.'],
+  ['Sunrise Bay Nha Trang', 'apartment', 'selling', 'Khánh Hòa', 'Phường Vĩnh Hải', 'Tập đoàn An Cư Land', '40 – 95 m²', 'Từ 2,2 tỷ', null, false, 'Căn hộ view vịnh, thích hợp nghỉ dưỡng và cho thuê, cách bãi biển vài phút đi bộ.'],
+  ['Riverside Park Long Biên', 'urban', 'upcoming', 'Hà Nội', 'Phường Phúc Lợi', 'Công ty CP Bất động sản Thịnh Vượng Việt', '70 – 190 m²', 'Từ 5,1 tỷ', null, false, 'Khu đô thị ven sông Hồng với công viên bờ kè, trường quốc tế và trung tâm thương mại.'],
+  ['Sen Hồng City', 'urban', 'selling', 'Hồ Chí Minh', 'Phường Long Thạnh Mỹ', 'Công ty TNHH Phát triển Đô thị Hoa Sen', '60 – 150 m²', 'Từ 3,0 tỷ', null, false, 'Khu đô thị xanh gần ga metro, nhiều công viên nội khu và đường đi bộ ven kênh.'],
+  ['An Phát Lakeside', 'urban', 'handed_over', 'Ninh Bình', 'Phường Thanh Châu', 'Tập đoàn An Cư Land', '80 – 220 m²', 'Từ 1,9 tỷ', null, false, 'Khu nhà ở ven hồ đã hoàn thiện hạ tầng, an ninh 24/7 và nhiều tiện ích cộng đồng.'],
+  ['Tây Hồ Heritage', 'complex', 'upcoming', 'Hà Nội', 'Phường Quảng An', 'Công ty CP Địa ốc Bình Minh', '85 – 300 m²', 'Từ 9,5 tỷ', 'Mới', false, 'Quần thể căn hộ và biệt thự cao cấp cạnh Hồ Tây, thiết kế cảm hứng kiến trúc truyền thống.'],
 ];
 
 // ------------------------------------------------------------------ TIN ĐĂNG
@@ -62,13 +63,13 @@ const RENT_BASES = [
   ['room', 'Phòng trọ mới xây, có gác, khép kín, gần trường đại học', 3.2e6, 25, 1, 1, 2],
   ['office', 'Văn phòng hạng B, view đẹp, sẵn bàn giao, giá hợp lý', 22e6, 90, 0, 2, 3],
 ];
+// Địa chỉ 3 cấp: [tỉnh/thành phố, xã/phường/đặc khu]
 const LOCS = [
-  ['Hồ Chí Minh', 'Bình Thạnh'], ['Hồ Chí Minh', 'TP. Thủ Đức'], ['Hà Nội', 'Cầu Giấy'], ['Hà Nội', 'Nam Từ Liêm'],
-  ['Hà Nội', 'Gia Lâm'], ['Đà Nẵng', 'Hải Châu'], ['Bình Dương', 'Thuận An'], ['Đồng Nai', 'Biên Hòa'],
-  ['Khánh Hòa', 'Nha Trang'], ['Hải Phòng', 'Lê Chân'], ['Long An', 'Đức Hòa'], ['Hà Nội', 'Long Biên'],
+  ['Hồ Chí Minh', 'Phường Bình Thạnh'], ['Hồ Chí Minh', 'Phường Thủ Đức'], ['Hà Nội', 'Phường Cầu Giấy'], ['Hà Nội', 'Phường Từ Liêm'],
+  ['Hà Nội', 'Phường Gia Lâm'], ['Đà Nẵng', 'Phường Hải Châu'], ['Hồ Chí Minh', 'Phường Thuận An'], ['Đồng Nai', 'Phường Biên Hòa'],
+  ['Khánh Hòa', 'Phường Nha Trang'], ['Hải Phòng', 'Phường Lê Chân'], ['Tây Ninh', 'Xã Đức Hòa'], ['Hà Nội', 'Phường Long Biên'],
 ];
-const WARDS = ['Phường 1', 'Phường 5', 'Phường 12', 'Phường Dịch Vọng', 'Phường Tây Mỗ', 'Phường An Khánh', 'Phường Bình Chuẩn', 'Phường Tân Hiệp'];
-const STREETS = ['Nguyễn Văn Linh', 'Lê Văn Việt', 'Trần Duy Hưng', 'Võ Nguyên Giáp', 'Phạm Văn Đồng', 'Nguyễn Trãi', 'Lý Thường Kiệt', 'Hoàng Quốc Việt'];
+const STREETS = ['Số 12 Nguyễn Văn Linh', 'Số 8 Lê Văn Việt', 'Số 25 Trần Duy Hưng', 'Số 40 Võ Nguyên Giáp', 'Số 17 Phạm Văn Đồng', 'Số 93 Nguyễn Trãi', 'Số 5 Lý Thường Kiệt', 'Số 31 Hoàng Quốc Việt'];
 const CONTACTS = ['Nguyễn Văn An', 'Trần Thị Hạnh', 'Lê Quốc Huy', 'Phạm Minh Tuấn', 'Hoàng Thu Trang', 'Đỗ Thanh Bình'];
 const DIRS = ['Đông', 'Tây', 'Nam', 'Bắc', 'Đông Nam', 'Đông Bắc', 'Tây Nam', 'Tây Bắc'];
 const LEGALS = ['Sổ đỏ/Sổ hồng', 'Hợp đồng mua bán', 'Sổ đỏ chính chủ', 'Đang chờ sổ'];
@@ -95,18 +96,18 @@ function buildListings(purpose, bases, count, projects) {
     // Biến thiên giá ±25% theo i, làm tròn cho đẹp (0,1 tỷ hoặc 0,5 triệu)
     const factor = 0.8 + ((i * 37) % 51) / 100;
     const price = i < bases.length ? basePrice : purpose === 'sale' ? Math.round((basePrice * factor) / 1e8) * 1e8 : Math.round((basePrice * factor) / 5e5) * 5e5;
-    const district = loc[1];
+    const ward = loc[1];
     const featured = i % 5 === 0;
     const project = type === 'apartment' ? projects.find((p) => p.address.province === loc[0]) : undefined;
     // Tin không hiển thị công khai (để kiểm tra bộ lọc status): vài tin pending/hidden/draft
     const status = purpose === 'sale' && [7, 19, 31].includes(i) ? 'pending' : purpose === 'sale' && i === 13 ? 'hidden' : purpose === 'rent' && i === 9 ? 'draft' : 'active';
     out.push({
       purpose, propertyType: type,
-      title: i < bases.length ? baseTitle : `${baseTitle} tại ${district}`,
+      title: i < bases.length ? baseTitle : `${baseTitle} tại ${ward}`,
       code: `NV${purpose === 'sale' ? 1 : 2}${String(10231 + i)}`,
       description: describe(b, purpose, loc),
       price, priceUnit: purpose === 'sale' ? 'total' : 'per_month', area,
-      address: { province: loc[0], district, ward: WARDS[(i * 3) % WARDS.length], street: STREETS[(i * 5) % STREETS.length] },
+      address: { province: loc[0], ward, street: STREETS[(i * 5) % STREETS.length] },
       bedrooms: bed || undefined, bathrooms: bath || undefined,
       direction: DIRS[i % DIRS.length], legal: purpose === 'sale' ? LEGALS[i % LEGALS.length] : undefined,
       images: [0, 1, 2, 3].map((k) => img(pool[(imgIdx + k * 2) % pool.length])),
@@ -159,10 +160,10 @@ const buildContent = (n, i) => {
 
   const projects = [];
   for (let i = 0; i < projectData.length; i++) {
-    const [name, type, status, province, district, ward, developer, areaRange, priceRange, tag, featured, description] = projectData[i];
+    const [name, type, status, province, ward, developer, areaRange, priceRange, tag, featured, description] = projectData[i];
     projects.push(await Project.create({
       name, type, status, developer, areaRange, priceRange, description, featured, tag: tag || undefined,
-      address: { province, district, ward },
+      address: { province, ward },
       images: [0, 1, 2, 3].map((k) => proj(PROJECT_IMGS[(i + k) % PROJECT_IMGS.length])),
       views: 100 + i * 37,
     }));

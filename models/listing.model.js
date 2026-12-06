@@ -16,10 +16,9 @@ const listingSchema = new mongoose.Schema(
     priceUnit: { type: String, enum: ['total', 'per_m2', 'per_month', 'negotiable'], default: 'total' },
     area: { type: Number, default: 0 }, // m²
     address: {
-      province: String,
-      district: String,
-      ward: String,
-      street: String,
+      province: String, // tỉnh / thành phố
+      ward: String,     // xã / phường / đặc khu
+      street: String,   // số nhà, đường/ngõ/thôn/tổ
     },
     bedrooms: Number,
     bathrooms: Number,
