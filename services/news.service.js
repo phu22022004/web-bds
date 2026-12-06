@@ -6,6 +6,9 @@ const { buildNewsQuery } = require('../helper/filters');
 const { PROVINCES } = require('../helper/constants');
 const { toNewsCard } = require('./mappers');
 
+const PAGE_SIZE = 6;
+const PUBLISHED = { status: 'published', deleted: { $ne: true } };
+
 const locations = PROVINCES.slice(0, 6).map((p) => ({ name: p.name, url: `/nha-dat-ban?province=${p.slug}`, image: p.image }));
 
 // [GET] /tin-tuc

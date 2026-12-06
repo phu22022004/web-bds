@@ -61,7 +61,7 @@ const str = (v) => (typeof v === 'string' ? v.trim() : '');
 const rangeCond = (r) => {
   const c = {};
   if (r.min !== undefined) c.$gte = r.min;
-  if (r.max !== undefined) c.$lte = r.max;
+  if (r.max !== undefined) c.$lt = r.max;
   return c;
 };
 
