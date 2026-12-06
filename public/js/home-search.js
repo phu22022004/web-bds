@@ -8,10 +8,10 @@
     e.preventDefault();
     var purpose = form.querySelector('input[name="purpose"]:checked');
     var qs = new URLSearchParams();
-    ['keyword', 'province', 'propertyType'].forEach(function (name) {
+    ['keyword', 'province', 'propertyType', 'floors'].forEach(function (name) {
       var el = form.elements[name];
-      // Trang dự án chưa có bộ lọc "loại nhà đất" của tin đăng
-      if (!el || (name === 'propertyType' && purpose.value === 'project')) return;
+      // Trang dự án chưa có bộ lọc "loại nhà đất" hay "số tầng" của tin đăng
+      if (!el || ((name === 'propertyType' || name === 'floors') && purpose.value === 'project')) return;
       var v = el.value.trim();
       if (v) qs.set(name, v);
     });

@@ -1,5 +1,25 @@
 // Kênh người bán: menu thao tác trên từng tin, hộp thoại xác nhận (tự làm, không dùng confirm() của trình duyệt), khóa nút khi gửi form.
 (function () {
+  // ---------------- Dropdown chuông thông báo ----------------
+  var bellBtn = document.getElementById('bell-btn');
+  var bellDropdown = document.getElementById('bell-dropdown');
+  if (bellBtn && bellDropdown) {
+    bellBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var open = !bellDropdown.hasAttribute('hidden');
+      if (open) { bellDropdown.setAttribute('hidden', ''); bellBtn.setAttribute('aria-expanded', 'false'); }
+      else { bellDropdown.removeAttribute('hidden'); bellBtn.setAttribute('aria-expanded', 'true'); }
+    });
+    document.addEventListener('click', function (e) {
+      if (!bellBtn.contains(e.target) && !bellDropdown.contains(e.target)) {
+        bellDropdown.setAttribute('hidden', ''); bellBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { bellDropdown.setAttribute('hidden', ''); bellBtn.setAttribute('aria-expanded', 'false'); }
+    });
+  }
+
   // ---------------- Menu thao tác (<details>): đóng khi bấm ra ngoài hoặc nhấn Esc ----------------
   var menus = document.querySelectorAll('details.action-menu');
   document.addEventListener('click', function (e) {
@@ -74,4 +94,60 @@
     document.querySelectorAll('form.s-form button[type="submit"]').forEach(function (b) { b.disabled = false; });
     if (okBtn) okBtn.disabled = false;
   });
+
+  // ---------------- Toast thông báo ----------------
+  function showSellerToast(msg, type) {
+    var area = document.getElementById('s-toast-area');
+    if (!area) {
+      area = document.createElement('div');
+      area.id = 's-toast-area';
+      document.body.appendChild(area);
+    }
+    var t = document.createElement('div');
+    t.className = 's-toast s-toast--' + (type || 'info');
+    t.textContent = msg;
+    area.appendChild(t);
+    // Trigger reflow để animation chạy
+    t.getBoundingClientRect();
+    t.classList.add('s-toast--show');
+    setTimeout(function () {
+      t.classList.remove('s-toast--show');
+      setTimeout(function () { t.remove(); }, 300);
+    }, 4500);
+  }
+
+  // Tăng badge chuông +1
+  function incrementBellBadge() {
+    var badge = document.querySelector('#bell-btn .bell-badge');
+    if (badge) {
+      var n = parseInt(badge.textContent, 10) || 0;
+      n++;
+      badge.textContent = n > 9 ? '9+' : n;
+    } else if (bellBtn) {
+      var nb = document.createElement('span');
+      nb.className = 'bell-badge';
+      nb.textContent = '1';
+      bellBtn.appendChild(nb);
+    }
+  }
+
+  // ---------------- SSE: nhận thông báo real-time ----------------
+  if (window.EventSource) {
+    var es = new EventSource('/nguoi-ban/events');
+    es.addEventListener('listing_approved', function (e) {
+      var d = JSON.parse(e.data);
+      showSellerToast('Tin "' + (d.code || d.title) + '" đã được duyệt và đang hiển thị!', 'success');
+    });
+    es.addEventListener('listing_rejected', function (e) {
+      var d = JSON.parse(e.data);
+      showSellerToast('Tin "' + (d.code || d.title) + '" bị từ chối: ' + (d.reason || ''), 'danger');
+      incrementBellBadge();
+    });
+    es.addEventListener('new_lead', function (e) {
+      var d = JSON.parse(e.data);
+      showSellerToast('Khách hàng mới liên hệ về tin ' + (d.listingCode || ''), 'info');
+      incrementBellBadge();
+    });
+    es.onerror = function () { es.close(); };
+  }
 })();

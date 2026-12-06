@@ -9,8 +9,12 @@ const renderList = (purpose) => async (req, res) => {
 };
 
 const renderDetail = (purpose) => async (req, res, next) => {
-  const data = await listingService.getListingDetail(purpose, req.params.slug);
+  // Debounce: chỉ tăng views 1 lần mỗi 24h mỗi tin/IP bằng cookie
+  const cookieKey = 'nv_view_' + req.params.slug;
+  const alreadyCounted = !!req.cookies[cookieKey];
+  const data = await listingService.getListingDetail(purpose, req.params.slug, !alreadyCounted);
   if (!data) return next(); // không có tin hoặc chưa duyệt -> trang 404
+  if (!alreadyCounted) res.cookie(cookieKey, '1', { maxAge: 86400000, httpOnly: true, sameSite: 'lax' });
   const l = data.listing;
   res.render('client/pages/listing/detail', {
     pageTitle: `${l.title} | Nhà Việt`,

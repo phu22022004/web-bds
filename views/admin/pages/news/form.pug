@@ -76,42 +76,4 @@ block content
       button.btn.btn-primary(type="submit")= isCreate ? 'Thêm tin tức' : 'Lưu thay đổi'
 
 block scripts
-  script.
-    document.addEventListener('DOMContentLoaded', () => {
-      const csrf = document.querySelector('meta[name="csrf-token"]').content;
-      // Khởi tạo TinyMCE Community Edition (self-hosted, không cần API key Cloud)
-      tinymce.init({
-        selector: '#content',
-        language: 'vi',
-        plugins: 'lists link image table code wordcount',
-        toolbar: 'undo redo | styles | bold italic underline | alignleft aligncenter alignright | bullist numlist | link image | code',
-        height: 400,
-        license_key: 'gpl',
-        // Cho phép upload ảnh vào TinyMCE qua endpoint admin
-        images_upload_url: '/admin/anh',
-        images_upload_credentials: false,
-        images_upload_handler: (blobInfo, progress) => new Promise((resolve, reject) => {
-          const fd = new FormData();
-          fd.append('image', blobInfo.blob(), blobInfo.filename());
-          fetch('/admin/anh', {
-            method: 'POST', headers: { 'X-CSRF-Token': csrf }, body: fd,
-          }).then(r => r.json()).then(d => d.location ? resolve(d.location) : reject('Upload thất bại')).catch(() => reject('Upload thất bại'));
-        }),
-        setup: (editor) => {
-          // Đồng bộ nội dung vào textarea trước khi submit form
-          editor.on('change', () => editor.save());
-        },
-      });
-
-      // Preview ảnh đại diện
-      document.getElementById('thumbInput').addEventListener('change', (e) => {
-        const f = e.target.files[0];
-        if (!f) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          document.getElementById('thumbPreview').innerHTML =
-            '<img src="' + ev.target.result + '" width="160" height="110" alt="Preview" style="margin-top:8px;border-radius:4px;">';
-        };
-        reader.readAsDataURL(f);
-      });
-    });
+  script(src="/js/admin-news-form.js" defer)

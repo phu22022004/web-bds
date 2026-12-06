@@ -6,6 +6,9 @@ include ../../mixins/mini-cards
 
 block styles
   link(rel="stylesheet" href="/css/detail.css")
+  if listing.location
+    link(rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="")
+    link(rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="")
 
 block content
   main#main.detail-page
@@ -43,8 +46,33 @@ block content
               if listing.ppm
                 span.d-ppm= listing.ppm
             .d-actions
-              button.d-btn#share-btn(type="button") Sao chép liên kết
+              - const isSaved = savedIds && savedIds.has(listing.id)
+              button.d-btn(type="button" class=isSaved ? "saved" : null data-save-id=listing.id aria-pressed=String(!!isSaved) aria-label=isSaved ? "Bỏ lưu tin" : "Lưu tin")
+                svg(width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"): path(d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z")
+                | #{isSaved ? "Đã lưu" : "Lưu tin"}
+              button.d-btn#share-btn(type="button")
+                svg(width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"): path(d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71")
+                | Sao chép liên kết
+              button.d-btn#report-btn(type="button" title="Báo cáo tin đăng" style="border-color:var(--color-line);color:var(--color-muted)")
+                svg(width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"): path(d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7")
+                | Báo cáo
               span.d-toast#share-toast(role="status")
+
+            //- Modal báo cáo tin
+            #report-modal.modal-backdrop(hidden)
+              .modal-box(role="dialog" aria-modal="true" aria-labelledby="report-title")
+                h3#report-title Báo cáo tin đăng
+                p.modal-sub Chọn lý do báo cáo:
+                form#report-form
+                  .report-options
+                    each reason in ['Tin đăng trùng lặp', 'Thông tin sai lệch / gây hiểu nhầm', 'Hình ảnh không phù hợp', 'Giá không đúng thực tế', 'Tin đã bán / đã cho thuê', 'Nội dung vi phạm pháp luật', 'Lý do khác']
+                      label.report-option
+                        input(type="radio" name="reason" value=reason required)
+                        span= reason
+                  textarea#report-note(name="note" placeholder="Mô tả thêm (không bắt buộc)" maxlength="300" rows="3")
+                  .modal-actions
+                    button.d-btn.primary(type="submit") Gửi báo cáo
+                    button.d-btn(type="button" id="report-cancel") Hủy
 
           +section({ class: "detail-block" })
             h2 Đặc điểm bất động sản
@@ -52,6 +80,10 @@ block content
               div
                 dt Loại hình
                 dd= listing.typeLabel
+              div
+                dt Gói tin
+                dd
+                  span.d-pkg(class="tone-" + listing.packageTone)= listing.packageLabel
               if listing.areaText
                 div
                   dt Diện tích
@@ -64,6 +96,10 @@ block content
                 div
                   dt Phòng vệ sinh
                   dd= listing.bathrooms
+              if listing.floors
+                div
+                  dt Số tầng
+                  dd= listing.floors
               if listing.direction
                 div
                   dt Hướng
@@ -89,6 +125,11 @@ block content
           +section({ class: "detail-block" })
             h2 Mô tả chi tiết
             div.d-description= listing.description
+
+          if listing.location
+            +section({ class: "detail-block" })
+              h2 Vị trí trên bản đồ
+              #d-map(data-lat=listing.location.lat data-lng=listing.location.lng data-title=listing.title)
 
           if listing.project
             +section({ class: "detail-block" })
@@ -134,4 +175,6 @@ block content
             +miniListing(s)
 
 block scripts
+  if listing.location
+    script(src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin="")
   script(src="/js/detail.js" defer)

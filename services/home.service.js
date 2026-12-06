@@ -5,6 +5,7 @@ const News = require('../models/news.model');
 const format = require('../helper/format');
 const { PROPERTY_TYPES, PROVINCES, provinceByName } = require('../helper/constants');
 const { CARD_FIELDS, toListingCard, toProjectCard, toNewsCard } = require('./mappers');
+const { FLOORS } = require('../helper/filters');
 
 const ACTIVE = { status: 'active', deleted: { $ne: true } };
 // Danh mục "Tìm theo nhu cầu": class c1..c4 quyết định ảnh nền trong homepage.css
@@ -55,5 +56,6 @@ module.exports.getHomeData = async () => {
       .filter((r) => provinceByName[r._id])
       .map((r) => ({ name: r._id, count: r.count, image: provinceByName[r._id].image, url: `/nha-dat-ban?province=${provinceByName[r._id].slug}` })),
     provinceOptions: PROVINCES.map((p) => ({ value: p.slug, label: p.name })),
+    floorOptions: FLOORS,
   };
 };

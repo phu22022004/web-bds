@@ -1,12 +1,12 @@
 // Đổi document Mongo (lean) sang dữ liệu sẵn sàng cho view. Dùng chung cho nhiều trang.
 const format = require('../helper/format');
-const { PROPERTY_TYPES, PROJECT_STATUS, PROJECT_TYPES, provinceByName } = require('../helper/constants');
+const { PROPERTY_TYPES, PROJECT_STATUS, PROJECT_TYPES, provinceByName, PACKAGES } = require('../helper/constants');
 
 const BASE = { sale: '/nha-dat-ban', rent: '/nha-dat-cho-thue' };
 const lcfirst = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 
 // Các trường cần cho card tin đăng (select khi truy vấn danh sách để giảm dữ liệu tải về)
-const CARD_FIELDS = 'purpose propertyType title slug price priceUnit area bedrooms bathrooms address images featured badge publishAt contact.name';
+const CARD_FIELDS = 'purpose propertyType title slug price priceUnit area bedrooms bathrooms address images featured badge publishAt contact.name packageType packageOrder';
 
 function bedLabel(l) {
   if (l.bedrooms) return `${l.bedrooms} PN`;
@@ -39,6 +39,9 @@ function toListingCard(l) {
     posted: `Đăng ${lcfirst(format.formatTimeAgo(l.publishAt))}`,
     sellerInitials: format.initials(l.contact && l.contact.name),
     typeLabel: PROPERTY_TYPES[l.propertyType],
+    packageType: l.packageType || 'thuong',
+    packageLabel: (PACKAGES[l.packageType] || PACKAGES.thuong).label,
+    packageTone: (PACKAGES[l.packageType] || PACKAGES.thuong).tone,
   };
 }
 

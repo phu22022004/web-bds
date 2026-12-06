@@ -19,6 +19,10 @@ router.post('/forgot-password', guestOnly, limit.otpRequest, controller.forgotPo
 router.get('/reset-password', guestOnly, controller.reset);
 router.post('/reset-password', guestOnly, limit.otpVerify, controller.resetPost);
 
+router.get('/profile', requireAuth, controller.profile);
+router.post('/profile', requireAuth, controller.profilePost);
+router.post('/profile/doi-mat-khau', requireAuth, limit.password, controller.changePasswordPost);
+
 router.get('/saved', requireAuth, controller.saved);
 router.post('/saved/:id', requireAuth, controller.toggleSaved);
 

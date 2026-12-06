@@ -44,6 +44,12 @@ block content
                 option(value="") Toàn quốc
                 each p in provinceOptions
                   option(value=p.value)= p.label
+            label.select-field
+              span.sr-only Số tầng
+              select(name="floors")
+                option(value="") Số tầng
+                each o in floorOptions
+                  option(value=o.value)= o.label
             button.search-button(type="submit") Tìm kiếm
 
     +section({ class: "quick-stats", label: "Thống kê" })

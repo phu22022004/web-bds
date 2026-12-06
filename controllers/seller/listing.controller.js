@@ -37,7 +37,11 @@ module.exports.create = (req, res) => {
 module.exports.createPost = async (req, res) => {
   const { values, errors, data } = validateListing(req.body, userId(res));
   if (!data) return renderForm(res, { mode: 'create', values, errors, status: 400 });
-  await sellerService.create(userId(res), data);
+  const listing = await sellerService.create(userId(res), data);
+  if (listing.status === 'awaiting_payment') {
+    // Gói trả phí: chuyển sang trang thanh toán
+    return res.redirect(`${P}/thanh-toan/${listing._id}`);
+  }
   req.flash('success', 'Đăng tin thành công. Tin của bạn đang chờ duyệt và sẽ hiển thị ngay sau khi được duyệt.');
   res.redirect(`${P}/tin-dang?tab=pending`);
 };

@@ -3,12 +3,13 @@
 //  - errors: { tênTrường: 'thông báo tiếng Việt' }.
 //  - data: dữ liệu sẵn sàng lưu vào Mongo (chỉ có khi không lỗi).
 // Mọi giá trị chọn từ danh sách đều được so với whitelist, nên người dùng không thể gửi giá trị lạ.
-const { TYPES_BY_PURPOSE, PROVINCES, provinceBySlug, DIRECTIONS } = require('../../helper/constants');
+const { TYPES_BY_PURPOSE, PROVINCES, provinceBySlug, DIRECTIONS, PACKAGE_KEYS } = require('../../helper/constants');
 const { normalizePhone } = require('../client/user.validate');
 const { isOwnImageUrl } = require('../../services/upload.service');
 
 const LEGALS = ['Sổ đỏ/Sổ hồng', 'Hợp đồng mua bán', 'Sổ đỏ chính chủ', 'Đang chờ sổ'];
-const MAX_IMAGES = 10;
+const { PACKAGES: PKG_LIMITS } = require('../../helper/constants');
+const MAX_IMAGES = Math.max(...Object.values(PKG_LIMITS).map((p) => p.maxImages)); // 20 (kim-cuong)
 const str = (v) => (typeof v === 'string' ? v.trim() : '');
 const oneLine = (v) => str(v).replace(/\s+/g, ' ');
 const num = (v) => {
@@ -25,6 +26,7 @@ module.exports = (body = {}, userId) => {
   const images = (Array.isArray(body.images) ? body.images : body.images ? [body.images] : []).map(str).filter(Boolean);
   const values = {
     purpose,
+    packageType: PACKAGE_KEYS.includes(str(body.packageType)) ? str(body.packageType) : 'thuong',
     propertyType: str(body.propertyType),
     province: str(body.province),
     district: oneLine(body.district),
@@ -38,12 +40,15 @@ module.exports = (body = {}, userId) => {
     area: str(body.area),
     bedrooms: str(body.bedrooms),
     bathrooms: str(body.bathrooms),
+    floors: str(body.floors),
     direction: str(body.direction),
     legal: str(body.legal),
     publishAt: str(body.publishAt),
     contactName: oneLine(body.contactName),
     contactPhone: normalizePhone(body.contactPhone),
     images,
+    lat: num(body.lat),
+    lng: num(body.lng),
   };
   const errors = {};
 
@@ -83,8 +88,10 @@ module.exports = (body = {}, userId) => {
   if (!Number.isFinite(area) || area < 1 || area > 100000) errors.area = 'Diện tích phải từ 1 đến 100.000 m²';
   const bedrooms = intOrEmpty(values.bedrooms);
   const bathrooms = intOrEmpty(values.bathrooms);
+  const floors = intOrEmpty(values.floors);
   if (Number.isNaN(bedrooms) || (bedrooms !== null && bedrooms > 20)) errors.bedrooms = 'Số phòng ngủ phải từ 0 đến 20';
   if (Number.isNaN(bathrooms) || (bathrooms !== null && bathrooms > 20)) errors.bathrooms = 'Số phòng vệ sinh phải từ 0 đến 20';
+  if (Number.isNaN(floors) || (floors !== null && (floors < 1 || floors > 99))) errors.floors = 'Số tầng phải từ 1 đến 99';
   if (values.direction && !DIRECTIONS.includes(values.direction)) errors.direction = 'Hướng không hợp lệ';
   if (values.legal && !LEGALS.includes(values.legal)) errors.legal = 'Giấy tờ pháp lý không hợp lệ';
 
@@ -99,9 +106,10 @@ module.exports = (body = {}, userId) => {
     else publishAt = d;
   }
 
-  // Bước 4: ảnh
+  // Bước 4: ảnh — giới hạn theo gói tin
+  const pkgLimit = (PKG_LIMITS[values.packageType] || PKG_LIMITS.thuong).maxImages;
   if (images.length < 1) errors.images = 'Vui lòng tải lên ít nhất 1 ảnh';
-  else if (images.length > MAX_IMAGES) errors.images = `Tối đa ${MAX_IMAGES} ảnh cho mỗi tin`;
+  else if (images.length > pkgLimit) errors.images = `Gói "${(PKG_LIMITS[values.packageType] || PKG_LIMITS.thuong).label}" chỉ cho phép tối đa ${pkgLimit} ảnh. Hãy xóa bớt.`;
   else if (!images.every((u) => isOwnImageUrl(u, userId)) || new Set(images).size !== images.length) errors.images = 'Có ảnh không hợp lệ, hãy xóa ảnh đó và tải lại';
 
   // Bước 5: liên hệ
@@ -113,6 +121,7 @@ module.exports = (body = {}, userId) => {
     ? null
     : {
         purpose,
+        packageType: values.packageType,
         propertyType: values.propertyType,
         title: values.title,
         description: values.description,
@@ -122,20 +131,22 @@ module.exports = (body = {}, userId) => {
         address: { province: prov.name, district: values.district, ward: values.ward || undefined, street: values.street || undefined },
         bedrooms: bedrooms === null ? undefined : bedrooms,
         bathrooms: bathrooms === null ? undefined : bathrooms,
+        floors: floors === null ? 0 : floors,
         direction: values.direction || undefined,
         legal: values.legal || undefined,
         images,
         contact: { name: values.contactName, phone: values.contactPhone },
         publishAt: publishAt || undefined,
+        location: (Number.isFinite(values.lat) && Number.isFinite(values.lng)) ? { lat: values.lat, lng: values.lng } : undefined,
       };
   return { values, errors, data };
 };
 
 // Bước nào chứa trường lỗi (để mở lại đúng bước khi server báo lỗi)
 module.exports.STEP_OF = {
-  purpose: 1, propertyType: 1,
+  purpose: 1, propertyType: 1, packageType: 1,
   province: 2, district: 2, ward: 2, street: 2,
-  title: 3, description: 3, priceValue: 3, area: 3, bedrooms: 3, bathrooms: 3, direction: 3, legal: 3, publishAt: 3,
+  title: 3, description: 3, priceValue: 3, area: 3, bedrooms: 3, bathrooms: 3, floors: 3, direction: 3, legal: 3, publishAt: 3,
   images: 4,
   contactName: 5, contactPhone: 5,
 };

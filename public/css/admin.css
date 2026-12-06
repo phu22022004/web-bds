@@ -215,6 +215,33 @@
 .admin-stat-num { font-size: 26px; font-weight: 700; display: block; color: var(--color-heading); }
 .admin-stat-card span { font-size: 13px; color: var(--color-muted); }
 
+/* ----- Dashboard mở rộng ----- */
+.admin-sub-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+.admin-sub-card { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-md); padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+.sub-label { font-size: 12px; color: var(--color-muted); font-weight: 500; }
+.sub-num { font-size: 22px; font-weight: 700; color: var(--color-heading); }
+.admin-pkg-row { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 24px; }
+.admin-section-title { font-size: 15px; font-weight: 700; color: var(--color-heading); margin: 0 0 14px; }
+.admin-pkg-bars { display: grid; gap: 10px; }
+.pkg-bar-row { display: grid; grid-template-columns: 100px 1fr 100px; align-items: center; gap: 12px; }
+.pkg-bar-label { display: flex; justify-content: flex-end; }
+.pkg-bar-track { height: 10px; background: var(--color-soft); border-radius: 999px; overflow: hidden; }
+.pkg-bar-fill { height: 100%; border-radius: 999px; min-width: 2px; background: var(--color-primary); transition: width .4s; }
+.pkg-bar-fill.tone-info { background: var(--color-info); }
+.pkg-bar-fill.tone-gold { background: var(--color-gold); }
+.pkg-bar-fill.tone-diamond { background: var(--color-diamond); }
+.pkg-bar-count { font-size: 13px; color: var(--color-muted); }
+.admin-recent { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 24px; }
+.admin-recent-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.admin-recent-head h2 { margin: 0; }
+.admin-recent-head a { font-size: 14px; color: var(--color-primary); font-weight: 600; }
+.admin-empty { margin: 0; font-size: 14px; color: var(--color-muted); }
+.admin-btn.sm { padding: 4px 12px; font-size: 13px; min-height: 32px; }
+@media (max-width: 768px) {
+  .admin-sub-stats { grid-template-columns: 1fr 1fr; }
+  .pkg-bar-row { grid-template-columns: 80px 1fr 70px; gap: 8px; }
+}
+
 .admin-quick-links h2 { font-size: 16px; margin-bottom: 12px; }
 .admin-quick-grid {
   display: grid;

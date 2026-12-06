@@ -20,6 +20,8 @@ mixin listingRow(row)
     .s-info
       .s-line
         span.s-badge(class="tone-" + row.badgeTone)= row.badgeLabel
+        if row.packageType && row.packageType !== "thuong"
+          span.s-badge(class="tone-" + row.packageTone)= row.packageLabel
         span.s-purpose= row.purposeLabel
         strong.s-price= row.priceText
       h3: a(href=sellerPrefix + "/tin-dang/" + row.id + "/sua")= row.title
@@ -46,6 +48,10 @@ mixin listingRow(row)
           a(href=row.publicUrl target="_blank" rel="noopener")
             svg: use(href="#i-external")
             | Xem trên trang
+        if row.can.pay
+          a(href="/nguoi-ban/thanh-toan/" + row.id style="color:var(--color-primary);font-weight:600")
+            svg: use(href="#i-credit-card")
+            | Thanh toán
         if row.can.hide
           +actionForm(row, "/an", "PATCH", "Ẩn tin", "i-eye-off", { title: "Ẩn tin này?", text: "Tin sẽ không hiển thị với người xem cho đến khi bạn hiện lại.", ok: "Ẩn tin" })
         if row.can.show

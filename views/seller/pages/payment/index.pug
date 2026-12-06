@@ -1,0 +1,88 @@
+extends ../../layouts/default
+
+//- Trang thanh toán gói tin: hiện QR VietQR, nút xác nhận đã chuyển khoản.
+
+block styles
+  style.
+    .pay-wrap { max-width: 560px; margin: var(--space-7) auto; padding: 0 var(--space-4); }
+    .pay-card { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-lg); padding: var(--space-6); display: grid; gap: var(--space-5); }
+    .pay-card h1 { margin: 0; font-size: 22px; font-weight: 700; color: var(--color-heading); }
+    .pay-info { background: var(--color-soft); border-radius: var(--radius-md); padding: var(--space-4); display: grid; gap: var(--space-2); font-size: 15px; }
+    .pay-info .row { display: flex; justify-content: space-between; gap: var(--space-3); }
+    .pay-info .label { color: var(--color-muted); }
+    .pay-info .val { font-weight: 600; color: var(--color-ink); text-align: right; }
+    .pay-info .val.price { font-size: 20px; font-weight: 700; color: var(--color-primary); }
+    .pay-qr { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); }
+    .pay-qr img { width: 220px; height: 220px; border: 1px solid var(--color-line); border-radius: var(--radius-md); }
+    .pay-qr-note { font-size: 13px; color: var(--color-muted); text-align: center; line-height: 1.5; }
+    .pay-bank { border: 1px solid var(--color-line); border-radius: var(--radius-md); padding: var(--space-4); display: grid; gap: var(--space-2); font-size: 14px; }
+    .pay-bank .bank-row { display: flex; gap: var(--space-3); }
+    .pay-bank .bank-label { color: var(--color-muted); min-width: 130px; }
+    .pay-bank .bank-val { font-weight: 600; color: var(--color-ink); }
+    .pay-bank .bank-val.acc { font-size: 18px; letter-spacing: 1px; color: var(--color-primary); }
+    .pay-actions { display: grid; gap: var(--space-3); }
+    .pay-btn { display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: var(--radius-md); font-size: 16px; font-weight: 700; cursor: pointer; border: none; }
+    .pay-btn.primary { background: var(--color-primary); color: #fff; }
+    .pay-btn.primary:hover { background: var(--color-primary-dark); }
+    .pay-btn.ghost { background: transparent; border: 1px solid var(--color-line-strong); color: var(--color-text); font-weight: 600; }
+    .pay-btn.ghost:hover { background: var(--color-soft); }
+    .pay-note { font-size: 13px; color: var(--color-muted); line-height: 1.6; padding: var(--space-3) var(--space-4); background: var(--color-warning-soft); border-radius: var(--radius-md); border-left: 3px solid var(--color-warning); }
+
+block content
+  .pay-wrap
+    .pay-card
+      h1 Thanh toán gói tin
+
+      //- Thông tin đơn hàng
+      .pay-info
+        .row
+          span.label Mã tin
+          span.val= listing.code
+        .row
+          span.label Tiêu đề
+          span.val= listing.title.length > 50 ? listing.title.slice(0, 50) + '…' : listing.title
+        .row
+          span.label Gói dịch vụ
+          span.val= pkg.label
+        .row
+          span.label Thời hạn tin
+          span.val= pkg.days + ' ngày'
+        .row
+          span.label Số tiền
+          span.val.price= pkg.priceText
+
+      //- QR Code
+      .pay-qr
+        img(src=qrUrl alt="QR thanh toán " + pkg.label width="220" height="220")
+        p.pay-qr-note
+          | Mở app ngân hàng → Quét mã QR → Kiểm tra thông tin → Xác nhận chuyển khoản
+
+      //- Thông tin chuyển khoản thủ công
+      .pay-bank
+        p(style="margin:0 0 8px;font-weight:600;color:var(--color-heading)") Hoặc chuyển khoản thủ công
+        .bank-row
+          span.bank-label Ngân hàng
+          span.bank-val= bank.shortName
+        .bank-row
+          span.bank-label Số tài khoản
+          span.bank-val.acc= bank.account
+        .bank-row
+          span.bank-label Chủ tài khoản
+          span.bank-val= bank.name
+        .bank-row
+          span.bank-label Số tiền
+          span.bank-val= pkg.priceText
+        .bank-row
+          span.bank-label Nội dung CK
+          span.bank-val= listing.code + ' ' + pkg.label.toUpperCase()
+
+      p.pay-note
+        | ⚠️ Đây là tài khoản demo. Sau khi bấm "Tôi đã chuyển khoản", tin sẽ chuyển sang trạng thái
+        | &nbsp;<strong>Chờ duyệt</strong>&nbsp;và hiển thị sau khi admin duyệt (thường trong 24h).
+
+      //- Nút hành động
+      .pay-actions
+        form(method="post" action="/nguoi-ban/thanh-toan/" + listing.id + "/xac-nhan")
+          input(type="hidden" name="_csrf" value=csrfToken)
+          button.pay-btn.primary(type="submit") ✓ Tôi đã chuyển khoản
+        a.pay-btn.ghost(href="/nguoi-ban/tin-dang?tab=awaiting_payment") Thanh toán sau

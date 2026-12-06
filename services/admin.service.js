@@ -4,6 +4,7 @@ const User = require('../models/user.model');
 const { paginate } = require('../helper/pagination');
 const { escapeRegex } = require('../helper/filters');
 const format = require('../helper/format');
+const { PROPERTY_TYPES } = require('../helper/constants');
 
 const PAGE_SIZE = 15;
 const ACTIVE = { deleted: { $ne: true } };
@@ -11,13 +12,32 @@ const ACTIVE = { deleted: { $ne: true } };
 // ----- Dashboard -----
 
 module.exports.getDashboardCounts = async () => {
-  const [pending, totalListings, totalUsers, totalProjects] = await Promise.all([
+  const Project = require('../models/project.model');
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const week = new Date(today); week.setDate(week.getDate() - 6);
+
+  const [pending, totalListings, totalUsers, totalProjects, activeListings, rejectedListings, newUsersWeek, newListingsWeek, listingsByPkg] = await Promise.all([
     Listing.countDocuments({ status: 'pending', ...ACTIVE }),
     Listing.countDocuments(ACTIVE),
     User.countDocuments(ACTIVE),
-    require('../models/project.model').countDocuments(ACTIVE),
+    Project.countDocuments(ACTIVE),
+    Listing.countDocuments({ status: 'active', ...ACTIVE }),
+    Listing.countDocuments({ status: 'rejected', ...ACTIVE }),
+    User.countDocuments({ ...ACTIVE, createdAt: { $gte: week } }),
+    Listing.countDocuments({ ...ACTIVE, createdAt: { $gte: week } }),
+    Listing.aggregate([
+      { $match: { ...ACTIVE } },
+      { $group: { _id: '$packageType', count: { $sum: 1 } } },
+    ]),
   ]);
-  return { pending, totalListings, totalUsers, totalProjects };
+
+  const pkgMap = Object.fromEntries(listingsByPkg.map((r) => [r._id, r.count]));
+
+  return {
+    pending, totalListings, totalUsers, totalProjects,
+    activeListings, rejectedListings, newUsersWeek, newListingsWeek,
+    pkgMap,
+  };
 };
 
 // ----- Tin đăng -----
@@ -44,26 +64,33 @@ module.exports.listListings = async (query) => {
     .populate('user', 'fullName email')
     .lean();
 
+  const { PACKAGES } = require('../helper/constants');
   return {
-    rows: items.map((l) => ({
-      id: l._id.toString(),
-      title: l.title,
-      code: l.code,
-      status: l.status,
-      purpose: l.purpose,
-      type: l.propertyType,
-      price: format.formatPrice(l.price, l.priceUnit),
-      area: format.formatArea(l.area),
-      province: l.address && l.address.province,
-      thumbnail: l.images && l.images[0],
-      contact: l.contact,
-      seller: l.user,
-      rejectReason: l.rejectReason,
-      createdAt: format.formatDate(l.createdAt),
-      publishAt: format.formatDate(l.publishAt),
-      expiresAt: format.formatDate(l.expiresAt),
-      url: `/${l.purpose === 'sale' ? 'nha-dat-ban' : 'nha-dat-cho-thue'}/${l.slug}`,
-    })),
+    rows: items.map((l) => {
+      const pkg = PACKAGES[l.packageType] || PACKAGES.thuong;
+      return {
+        id: l._id.toString(),
+        title: l.title,
+        code: l.code,
+        status: l.status,
+        purpose: l.purpose,
+        type: l.propertyType,
+        price: format.formatPrice(l.price, l.priceUnit),
+        area: format.formatArea(l.area),
+        province: l.address && l.address.province,
+        thumbnail: l.images && l.images[0],
+        contact: l.contact,
+        seller: l.user,
+        sellerName: l.user ? l.user.fullName : '—',
+        packageLabel: pkg.label,
+        packageTone: pkg.tone,
+        rejectReason: l.rejectReason,
+        createdAt: format.formatDate(l.createdAt),
+        publishAt: format.formatDate(l.publishAt),
+        expiresAt: format.formatDate(l.expiresAt),
+        url: `/${l.purpose === 'sale' ? 'nha-dat-ban' : 'nha-dat-cho-thue'}/${l.slug}`,
+      };
+    }),
     pg,
   };
 };
@@ -81,7 +108,7 @@ module.exports.getListingDetail = async (id) => {
     code: l.code,
     status: l.status,
     purpose: l.purpose,
-    propertyType: l.propertyType,
+    propertyType: PROPERTY_TYPES[l.propertyType] || l.propertyType,
     price: format.formatPrice(l.price, l.priceUnit),
     area: format.formatArea(l.area),
     address: format.formatFullAddress(l.address),
@@ -104,13 +131,16 @@ module.exports.getListingDetail = async (id) => {
 
 // Duyệt tin: cho phép admin đặt publishAt (mặc định = ngay bây giờ)
 module.exports.approveListing = async (id, adminId, publishAt) => {
-  const l = await Listing.findOne({ _id: id, ...ACTIVE });
+  const { PACKAGES } = require('../helper/constants');
+  const l = await Listing.findOne({ _id: id, ...ACTIVE, status: { $in: ['pending', 'scheduled'] } });
   if (!l) return null;
   const now = new Date();
   const pub = publishAt ? new Date(publishAt) : now;
   l.status = pub > now ? 'scheduled' : 'active';
   l.publishAt = pub;
-  if (!l.expiresAt || l.expiresAt < now) l.expiresAt = new Date(pub.getTime() + 30 * 86400000);
+  // Tính hạn hiển thị theo gói tin (Thường 30, Bạc 45, Vàng 60, Kim Cương 90 ngày)
+  const days = (PACKAGES[l.packageType] || PACKAGES.thuong).days;
+  l.expiresAt = new Date(pub.getTime() + days * 86400000);
   l.rejectReason = undefined;
   l.updatedBy.push({ account_id: adminId, updatedAt: now });
   await l.save();
@@ -119,7 +149,7 @@ module.exports.approveListing = async (id, adminId, publishAt) => {
 
 // Từ chối tin
 module.exports.rejectListing = async (id, adminId, reason) => {
-  const l = await Listing.findOne({ _id: id, ...ACTIVE });
+  const l = await Listing.findOne({ _id: id, ...ACTIVE, status: { $in: ['pending', 'active', 'scheduled'] } });
   if (!l) return null;
   l.status = 'rejected';
   l.rejectReason = reason;

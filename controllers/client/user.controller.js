@@ -106,6 +106,42 @@ module.exports.resetPost = async (req, res) => {
   res.redirect('/user/login');
 };
 
+// [GET] /user/profile
+module.exports.profile = async (req, res) => {
+  const data = await userService.getProfile(res.locals.currentUser.id);
+  res.render('client/pages/user/profile', { pageTitle: 'Thông tin tài khoản | Nhà Việt', profile: data, errors: {}, pwErrors: {} });
+};
+
+// [POST] /user/profile  — cập nhật họ tên + SĐT
+module.exports.profilePost = async (req, res) => {
+  const { values, errors } = validate.profile(req.body);
+  const data = await userService.getProfile(res.locals.currentUser.id);
+  if (Object.keys(errors).length) {
+    return res.status(400).render('client/pages/user/profile', { pageTitle: 'Thông tin tài khoản | Nhà Việt', profile: { ...data, ...values }, errors, pwErrors: {} });
+  }
+  const result = await userService.updateProfile(res.locals.currentUser.id, values);
+  if (result.errors) {
+    return res.status(409).render('client/pages/user/profile', { pageTitle: 'Thông tin tài khoản | Nhà Việt', profile: { ...data, ...values }, errors: result.errors, pwErrors: {} });
+  }
+  req.flash('success', 'Cập nhật thông tin thành công.');
+  res.redirect('/user/profile');
+};
+
+// [POST] /user/profile/doi-mat-khau
+module.exports.changePasswordPost = async (req, res) => {
+  const { errors, current, next } = validate.changePassword(req.body);
+  const data = await userService.getProfile(res.locals.currentUser.id);
+  if (Object.keys(errors).length) {
+    return res.status(400).render('client/pages/user/profile', { pageTitle: 'Thông tin tài khoản | Nhà Việt', profile: data, errors: {}, pwErrors: errors });
+  }
+  const result = await userService.changePassword(res.locals.currentUser.id, current, next, req.sessionID);
+  if (result.errors) {
+    return res.status(400).render('client/pages/user/profile', { pageTitle: 'Thông tin tài khoản | Nhà Việt', profile: data, errors: {}, pwErrors: result.errors });
+  }
+  req.flash('success', 'Đổi mật khẩu thành công.');
+  res.redirect('/user/profile');
+};
+
 // [GET] /user/saved
 module.exports.saved = async (req, res) => {
   const listings = await userService.getSavedListings(res.locals.currentUser.id);

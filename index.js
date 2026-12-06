@@ -35,18 +35,17 @@ app.set('view engine', 'pug');
 app.locals.format = format;
 // buildUrl(basePath, params, override): dựng URL giữ nguyên bộ lọc, dùng cho phân trang và link lọc
 app.locals.buildUrl = require('./helper/pagination').buildUrl;
-
 // Header bảo mật (helmet) + CSP: chỉ cho phép script của chính site; ảnh từ Unsplash/Cloudinary; font Google
 app.use(
   helmet({
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'"],
-        styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
-        fontSrc: ["'self'", 'https://fonts.gstatic.com'],
-        imgSrc: ["'self'", 'data:', 'https://images.unsplash.com', 'https://res.cloudinary.com'],
-        connectSrc: ["'self'"],
+        scriptSrc: ["'self'", 'https://cdnjs.cloudflare.com'],
+        styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', 'https://cdnjs.cloudflare.com'],
+        fontSrc: ["'self'", 'https://fonts.gstatic.com', 'https://cdnjs.cloudflare.com'],
+        imgSrc: ["'self'", 'data:', 'https://images.unsplash.com', 'https://res.cloudinary.com', 'https://server.arcgisonline.com', 'https://img.vietqr.io'],
+        connectSrc: ["'self'", 'https://nominatim.openstreetmap.org'],
         objectSrc: ["'none'"],
         baseUri: ["'self'"],
         formAction: ["'self'"],

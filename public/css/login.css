@@ -322,6 +322,10 @@
   height: 18px;
 }
 
+/* Ẩn nút reveal mật khẩu tích hợp sẵn của Edge/IE để tránh hiện 2 icon mắt */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear { display: none; }
+
 /* Row options (Remember me + Forgot pass) */
 .form-options {
   display: flex;

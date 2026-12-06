@@ -1,6 +1,6 @@
 // Chuyển giữa dữ liệu tin trong DB và giá trị các ô của form đăng / sửa tin (và ngược lại: danh sách lựa chọn cho form).
 const format = require('../helper/format');
-const { PROPERTY_TYPES, TYPES_BY_PURPOSE, PROVINCES, provinceByName, DIRECTIONS } = require('../helper/constants');
+const { PROPERTY_TYPES, TYPES_BY_PURPOSE, PROVINCES, provinceByName, DIRECTIONS, PACKAGES } = require('../helper/constants');
 const { LEGALS, MAX_IMAGES } = require('../validates/seller/listing.validate');
 
 // Giá trị ban đầu của form khi sửa tin
@@ -25,10 +25,14 @@ function toFormValues(l) {
     area: l.area ? String(l.area).replace('.', ',') : '',
     bedrooms: l.bedrooms == null ? '' : String(l.bedrooms),
     bathrooms: l.bathrooms == null ? '' : String(l.bathrooms),
+    floors: l.floors ? String(l.floors) : '',
     direction: l.direction || '', legal: l.legal || '',
     publishAt: future ? new Date(l.publishAt).toISOString().slice(0, 10) : '',
     contactName: (l.contact && l.contact.name) || '', contactPhone: (l.contact && l.contact.phone) || '',
     images: l.images || [],
+    packageType: l.packageType || 'thuong',
+    lat: l.location && l.location.lat ? String(l.location.lat) : '',
+    lng: l.location && l.location.lng ? String(l.location.lng) : '',
   };
 }
 
@@ -44,6 +48,8 @@ function formOptions() {
     legals: LEGALS,
     maxImages: MAX_IMAGES,
     imgSized: format.imgSized,
+    packages: PACKAGES,
+    packageKeys: ['thuong', 'bac', 'vang', 'kim-cuong'],
   };
 }
 

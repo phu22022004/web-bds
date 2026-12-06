@@ -80,6 +80,8 @@
         b.classList.toggle('saved', res.data.saved);
         b.setAttribute('aria-pressed', String(res.data.saved));
         b.setAttribute('aria-label', res.data.saved ? 'Bỏ lưu tin' : 'Lưu tin');
+        // Cập nhật text node nếu nút có text (trang chi tiết); card chỉ có SVG thì không ảnh hưởng
+        b.childNodes.forEach(function (n) { if (n.nodeType === Node.TEXT_NODE && n.nodeValue.trim()) n.nodeValue = res.data.saved ? 'Đã lưu' : 'Lưu tin'; });
         window.NhaViet.toast(res.data.saved ? 'Đã lưu tin. Xem lại ở mục Tin đã lưu.' : 'Đã bỏ lưu tin.', 'success');
       })
       .catch(function () { window.NhaViet.toast('Không thể lưu tin lúc này. Vui lòng thử lại.', 'error'); })

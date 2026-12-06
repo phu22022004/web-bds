@@ -30,6 +30,7 @@ header.site-header
             span.user-name= currentUser.fullName
           .user-dropdown
             small= currentUser.email
+            a(href="/user/profile") Thông tin tài khoản
             a(href="/user/saved") Tin đã lưu
             +logoutForm()
       else
@@ -45,6 +46,7 @@ header.site-header
       .mobile-menu
         if currentUser
           span.mobile-user Xin chào, #{currentUser.fullName}
+          a(href="/user/profile") Thông tin tài khoản
           a(href="/user/saved") Tin đã lưu
         else
           a(href="/user/login") Đăng nhập / Đăng ký

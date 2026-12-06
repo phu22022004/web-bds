@@ -12,6 +12,8 @@
   var draftKey = wrap.getAttribute('data-draft-key');
   var types = JSON.parse(form.getAttribute('data-types'));
   var maxImages = parseInt(form.getAttribute('data-max-images'), 10) || 10;
+  var pkgMaxImagesMap = {};
+  try { pkgMaxImagesMap = JSON.parse(form.getAttribute('data-pkg-max-images') || '{}'); } catch (e) { /* bỏ qua */ }
   var csrf = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
   var current = parseInt(wrap.getAttribute('data-start-step'), 10) || 1;
 
@@ -20,6 +22,15 @@
   var el = function (name) { return form.elements[name]; };
   var val = function (name) { var e = el(name); return e ? String(e.value || '').trim() : ''; };
   var purpose = function () { var r = form.querySelector('input[name="purpose"]:checked'); return r ? r.value : 'sale'; };
+  var pkgType = function () { var r = form.querySelector('input[name="packageType"]:checked'); return r ? r.value : 'thuong'; };
+  var pkgMaxImages = function () { return pkgMaxImagesMap[pkgType()] || maxImages; };
+  var PKG_LABELS = { thuong: 'Tin Thường (30 ngày)', bac: 'Tin Bạc (45 ngày)', vang: 'Tin Vàng (60 ngày)', 'kim-cuong': 'Tin VIP Kim Cương (90 ngày)' };
+
+  function updatePkgHint() {
+    var hint = document.getElementById('hint-max-images');
+    if (hint) hint.textContent = String(pkgMaxImages());
+  }
+  form.querySelectorAll('input[name="packageType"]').forEach(function (r) { r.addEventListener('change', updatePkgHint); });
 
   // ---------------- Hiển thị theo loại tin (bán / cho thuê) ----------------
   function syncPurpose() {
@@ -37,6 +48,69 @@
     updatePreview();
   }
   form.querySelectorAll('input[name="purpose"]').forEach(function (r) { r.addEventListener('change', syncPurpose); });
+
+  // ---------------- Geocoding (Nominatim) ----------------
+  var geocodeBtn = document.getElementById('geocode-btn');
+  var geocodeStatus = document.getElementById('geocode-status');
+  if (geocodeBtn && geocodeStatus) {
+    // Bỏ tiền tố hành chính và số nhà để Nominatim tìm chính xác hơn
+    var stripAdmin = function (s) { return s.replace(/^(phường|xã|thị trấn|quận|huyện|thị xã|thành phố)\s+/i, '').trim(); };
+    var stripNumber = function (s) { return s.replace(/^\d[\d\s\/\-]*/,'').trim(); }; // "12 Trần Duy Hưng" -> "Trần Duy Hưng"
+
+    var nominatimFetch = function (q) {
+      return fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(q + ', Việt Nam'), {
+        headers: { 'Accept-Language': 'vi' }
+      }).then(function (r) { return r.json(); });
+    };
+
+    geocodeBtn.addEventListener('click', function () {
+      var provOpt = el('province') && el('province').options[el('province').selectedIndex];
+      var prov = provOpt && provOpt.value ? provOpt.textContent : '';
+      var district = stripAdmin(val('district'));
+      var ward = stripAdmin(val('ward'));
+      var street = stripNumber(val('street'));
+
+      if (!district && !prov) {
+        geocodeStatus.className = 'err'; geocodeStatus.textContent = 'Vui lòng nhập địa chỉ trước khi tìm vị trí.';
+        return;
+      }
+
+      geocodeBtn.disabled = true;
+      geocodeStatus.className = ''; geocodeStatus.textContent = 'Đang tìm vị trí...';
+
+      // Thử lần lượt: đầy đủ → bỏ số nhà → bỏ phường → chỉ quận+tỉnh
+      var queries = [];
+      if (street && ward && district && prov) queries.push([street, ward, district, prov].join(', '));
+      if (street && district && prov) queries.push([street, district, prov].join(', '));
+      if (ward && district && prov) queries.push([ward, district, prov].join(', '));
+      if (district && prov) queries.push([district, prov].join(', '));
+
+      var tryNext = function (i) {
+        if (i >= queries.length) {
+          geocodeStatus.className = 'err';
+          geocodeStatus.textContent = 'Không tìm thấy vị trí. Thử nhập địa chỉ cụ thể hơn hoặc bỏ tiền tố "Phường/Quận".';
+          geocodeBtn.disabled = false;
+          return;
+        }
+        nominatimFetch(queries[i])
+          .then(function (data) {
+            if (!data || !data.length) { tryNext(i + 1); return; }
+            var lat = parseFloat(data[0].lat); var lng = parseFloat(data[0].lon);
+            var fLat = document.getElementById('f-lat'); var fLng = document.getElementById('f-lng');
+            if (fLat) fLat.value = lat; if (fLng) fLng.value = lng;
+            geocodeStatus.className = 'ok';
+            geocodeStatus.textContent = 'Đã xác định: ' + (data[0].display_name || '').split(',').slice(0, 3).join(',').trim();
+            saveDraft();
+            geocodeBtn.disabled = false;
+          })
+          .catch(function () {
+            geocodeStatus.className = 'err'; geocodeStatus.textContent = 'Không tìm được vị trí. Vui lòng thử lại.';
+            geocodeBtn.disabled = false;
+          });
+      };
+      tryNext(0);
+    });
+  }
 
   // ---------------- Xem trước giá ----------------
   function parseNum(s) { s = String(s).replace(/\s/g, '').replace(',', '.'); return /^\d+(\.\d+)?$/.test(s) ? Number(s) : NaN; }
@@ -95,11 +169,16 @@
       }
       var a = parseNum(val('area'));
       if (!isFinite(a) || a < 1 || a > 100000) e.area = 'Diện tích phải từ 1 đến 100.000 m²';
+      var fv = val('floors');
+      if (fv !== '' && (!/^\d{1,2}$/.test(fv) || Number(fv) < 1 || Number(fv) > 99)) e.floors = 'Số tầng phải từ 1 đến 99';
       return e;
     },
     4: function () {
       var e = {};
-      if (!$$('#thumbs .thumb').length) e.images = 'Vui lòng tải lên ít nhất 1 ảnh';
+      var cnt = $$('#thumbs .thumb').length;
+      var limit = pkgMaxImages();
+      if (!cnt) e.images = 'Vui lòng tải lên ít nhất 1 ảnh';
+      else if (cnt > limit) e.images = 'Gói này chỉ cho phép tối đa ' + limit + ' ảnh. Hãy xóa bớt.';
       return e;
     },
     5: function () {
@@ -109,7 +188,7 @@
       return e;
     },
   };
-  var FIELDS = { 1: ['propertyType'], 2: ['province', 'district'], 3: ['title', 'description', 'priceValue', 'area'], 4: ['images'], 5: ['contactName', 'contactPhone'] };
+  var FIELDS = { 1: ['propertyType'], 2: ['province', 'district'], 3: ['title', 'description', 'priceValue', 'area', 'floors'], 4: ['images'], 5: ['contactName', 'contactPhone'] };
 
   function validateStep(n, focus) {
     var errs = VALIDATORS[n]();
@@ -187,6 +266,7 @@
     var prov = el('province').options[el('province').selectedIndex];
     var rows = [
       ['Loại tin', (rent ? 'Cho thuê' : 'Bán') + ' · ' + (el('propertyType').selectedOptions[0] || {}).textContent],
+      ['Gói tin', PKG_LABELS[pkgType()] || pkgType()],
       ['Địa chỉ', [val('street'), val('ward'), val('district'), prov ? prov.textContent : ''].filter(Boolean).join(', ')],
       ['Tiêu đề', val('title')],
       ['Giá · Diện tích', price + ' · ' + val('area') + ' m²'],
@@ -231,9 +311,10 @@
   fileInput.addEventListener('change', function () {
     var files = Array.prototype.slice.call(fileInput.files);
     fileInput.value = '';
-    var room = maxImages - $$('.thumb', thumbs).length;
+    var limit = pkgMaxImages();
+    var room = limit - $$('.thumb', thumbs).length;
     if (!files.length) return;
-    if (room <= 0) { status.textContent = 'Đã đủ ' + maxImages + ' ảnh. Hãy xóa bớt ảnh để tải thêm.'; status.className = 'upload-status error'; return; }
+    if (room <= 0) { status.textContent = 'Đã đủ ' + limit + ' ảnh theo gói tin. Hãy xóa bớt ảnh để tải thêm.'; status.className = 'upload-status error'; return; }
     var big = files.filter(function (f) { return f.size > 5 * 1024 * 1024; });
     files = files.filter(function (f) { return f.size <= 5 * 1024 * 1024; }).slice(0, room);
     if (!files.length) { status.textContent = 'Mỗi ảnh tối đa 5MB. Hãy chọn ảnh nhỏ hơn.'; status.className = 'upload-status error'; return; }
@@ -257,10 +338,10 @@
 
   // ---------------- Tự lưu nháp (localStorage, theo tài khoản; chỉ khi đăng tin mới) ----------------
   var banner = $('#draft-banner');
-  var TEXT_FIELDS = ['propertyType', 'province', 'district', 'ward', 'street', 'title', 'description', 'priceValue', 'priceScale', 'area', 'bedrooms', 'bathrooms', 'direction', 'legal', 'publishAt', 'contactName', 'contactPhone'];
+  var TEXT_FIELDS = ['propertyType', 'province', 'district', 'ward', 'street', 'title', 'description', 'priceValue', 'priceScale', 'area', 'bedrooms', 'bathrooms', 'floors', 'direction', 'legal', 'publishAt', 'contactName', 'contactPhone', 'lat', 'lng'];
   var timer;
   function snapshot() {
-    var d = { purpose: purpose(), negotiable: el('negotiable').checked, images: $$('#thumbs .thumb').map(function (t) { return t.getAttribute('data-url'); }) };
+    var d = { purpose: purpose(), packageType: pkgType(), negotiable: el('negotiable').checked, images: $$('#thumbs .thumb').map(function (t) { return t.getAttribute('data-url'); }) };
     TEXT_FIELDS.forEach(function (f) { d[f] = el(f) ? el(f).value : ''; });
     return d;
   }
@@ -279,6 +360,8 @@
     var r = form.querySelector('input[name="purpose"][value="' + d.purpose + '"]');
     if (r) r.checked = true;
     syncPurpose();
+    var rPkg = form.querySelector('input[name="packageType"][value="' + (d.packageType || 'thuong') + '"]');
+    if (rPkg) rPkg.checked = true;
     TEXT_FIELDS.forEach(function (f) { if (el(f) && d[f] != null) el(f).value = d[f]; });
     el('negotiable').checked = !!d.negotiable;
     thumbs.innerHTML = '';
@@ -312,6 +395,7 @@
 
   // ---------------- Khởi tạo ----------------
   syncPurpose();
+  updatePkgHint();
   show(current);
   window.scrollTo(0, 0);
 })();

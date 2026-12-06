@@ -1,10 +1,34 @@
-//- Thanh tiêu đề trang: tiêu đề + chuông thông báo có badge số (tin bị từ chối + tin sắp hết hạn)
-- const bellTab = sellerBadges.rejected ? "rejected" : sellerBadges.expiring ? "expiring" : "all"
+//- Thanh tiêu đề trang: tiêu đề + chuông thông báo dropdown
 header.seller-topbar
   h1= title
   .topbar-actions
     a.topbar-home(href="/") Về trang chủ
-    a.bell(href=sellerPrefix + "/tin-dang?tab=" + bellTab aria-label=sellerBadges.attention ? "Thông báo: " + sellerBadges.attention + " tin cần xử lý" : "Thông báo: không có tin cần xử lý")
-      svg: use(href="#i-bell")
-      if sellerBadges.attention
-        span.bell-badge= sellerBadges.attention > 9 ? "9+" : sellerBadges.attention
+
+    //- Chuông thông báo có dropdown
+    .bell-wrap
+      button.bell#bell-btn(type="button" aria-haspopup="true" aria-expanded="false" aria-label=sellerBadges.attention ? "Thông báo: " + sellerBadges.attention + " tin cần xử lý" : "Không có thông báo mới")
+        svg: use(href="#i-bell")
+        if sellerBadges.attention
+          span.bell-badge= sellerBadges.attention > 9 ? "9+" : sellerBadges.attention
+
+      .bell-dropdown#bell-dropdown(hidden)
+        .bell-dropdown-head Thông báo
+        if !sellerBadges.attention && !sellerBadges.newLeads
+          p.bell-empty Không có thông báo mới.
+        else
+          ul.bell-list
+            if sellerBadges.rejected
+              li.bell-item.danger
+                a(href=sellerPrefix + "/tin-dang?tab=rejected")
+                  strong #{sellerBadges.rejected} tin bị từ chối
+                  span Vui lòng xem lý do và chỉnh sửa lại.
+            if sellerBadges.expiring
+              li.bell-item.warning
+                a(href=sellerPrefix + "/tin-dang?tab=expiring")
+                  strong #{sellerBadges.expiring} tin sắp hết hạn
+                  span Gia hạn trước khi tin hết hiệu lực.
+            if sellerBadges.newLeads
+              li.bell-item.info
+                a(href=sellerPrefix + "/khach-hang")
+                  strong #{sellerBadges.newLeads} yêu cầu liên hệ mới
+                  span Khách hàng đang chờ bạn phản hồi.

@@ -85,3 +85,28 @@
 
 /* Dành sẵn chỗ cho dòng báo lỗi: lỗi hiện/ẩn không làm bố cục dịch chuyển (tránh trượt cú chạm vào nút Tiếp tục trên mobile) */
 .post-wrap .field-error, .post-wrap .field-error:empty { display: block; min-height: 18px; }
+
+/* ----- Gói tin (bước 1) ----- */
+.pkg-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-3); }
+.pkg-card {
+  position: relative; display: grid; gap: 4px; padding: var(--space-3) var(--space-4);
+  border: 2px solid var(--color-line-strong); border-radius: var(--radius-md);
+  cursor: pointer; transition: border-color 0.15s, background 0.15s;
+}
+.pkg-card input[type="radio"] { position: absolute; opacity: 0; width: 0; height: 0; }
+.pkg-name { font-size: 15px; font-weight: 700; color: var(--color-heading); }
+.pkg-desc { font-size: 13px; color: var(--color-muted); }
+.pkg-card:has(input:checked) { border-color: var(--color-primary); background: var(--color-primary-soft); }
+.pkg-card:has(input:checked) .pkg-name { color: var(--color-primary); }
+.pkg-card:has(input:focus-visible) { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.pkg-card.pkg-vang:has(input:checked) { border-color: var(--color-gold); background: var(--color-gold-soft); }
+.pkg-card.pkg-vang:has(input:checked) .pkg-name { color: var(--color-gold); }
+.pkg-card.pkg-kim-cuong:has(input:checked) { border-color: var(--color-diamond); background: var(--color-diamond-soft); }
+.pkg-card.pkg-kim-cuong:has(input:checked) .pkg-name { color: var(--color-diamond); }
+@media (min-width: 768px) { .pkg-grid { grid-template-columns: repeat(4, 1fr); } }
+
+/* ----- Geocoding (bước 2) ----- */
+.geocode-row { display: flex; align-items: flex-start; gap: var(--space-3); flex-wrap: wrap; margin-top: var(--space-1); }
+#geocode-status { font-size: 13px; color: var(--color-muted); align-self: center; }
+#geocode-status.ok { color: var(--color-success); }
+#geocode-status.err { color: var(--color-danger); }

@@ -42,6 +42,9 @@ module.exports.checkPermission = (permission) => (req, res, next) => {
   if (!admin) return res.redirect('/admin/dang-nhap');
   const perms = (admin.role && admin.role.permissions) || [];
   if (perms.includes(permission)) return next();
+  if (req.xhr || (req.get('accept') || '').includes('application/json') || req.get('content-type') === 'application/json') {
+    return res.status(403).json({ message: 'Bạn không có quyền thực hiện thao tác này.' });
+  }
   res.status(403).render('admin/pages/errors/403', {
     pageTitle: 'Không có quyền | Nhà Việt Admin',
     heading: 'Bạn không có quyền thực hiện thao tác này',

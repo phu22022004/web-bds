@@ -38,6 +38,11 @@
   --color-danger-soft: #fef3f2;
   --color-neutral: #475467;
   --color-neutral-soft: #f2f4f7;
+  /* ----- Gói tin (không dùng cho trạng thái, chỉ dùng cho badge gói) ----- */
+  --color-gold: #92400e;
+  --color-gold-soft: #fef3c7;
+  --color-diamond: #5b21b6;
+  --color-diamond-soft: #ede9fe;
 
   /* ----- Bo góc ----- */
   --radius-sm: 4px;   /* input, badge nhỏ */

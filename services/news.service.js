@@ -1,23 +1,10 @@
-// Logic cho trang tin tức (truy vấn MongoDB). content là HTML nên luôn sanitize trước khi đưa ra view.
-const sanitizeHtml = require('sanitize-html');
+// Logic cho trang tin tức (truy vấn MongoDB). Content đã được sanitize khi lưu ở admin-content.service.js.
 const News = require('../models/news.model');
 const format = require('../helper/format');
 const { paginate } = require('../helper/pagination');
 const { buildNewsQuery } = require('../helper/filters');
 const { PROVINCES } = require('../helper/constants');
 const { toNewsCard } = require('./mappers');
-
-const PAGE_SIZE = 6;
-const PUBLISHED = { status: 'published', deleted: { $ne: true } };
-
-// Chỉ cho phép các thẻ nội dung bài viết thông thường; loại script, style, sự kiện onclick...
-const cleanHtml = (html) =>
-  sanitizeHtml(html || '', {
-    allowedTags: [...sanitizeHtml.defaults.allowedTags, 'img', 'h2', 'h3', 'figure', 'figcaption'],
-    allowedAttributes: { a: ['href', 'title', 'target', 'rel'], img: ['src', 'alt', 'width', 'height', 'loading'] },
-    allowedSchemes: ['http', 'https', 'mailto'],
-    transformTags: { a: sanitizeHtml.simpleTransform('a', { rel: 'noopener noreferrer' }) },
-  });
 
 const locations = PROVINCES.slice(0, 6).map((p) => ({ name: p.name, url: `/nha-dat-ban?province=${p.slug}`, image: p.image }));
 
@@ -54,7 +41,7 @@ module.exports.getNewsDetail = async (slug) => {
     News.find({ ...PUBLISHED, _id: { $ne: n._id } }).sort({ views: -1 }).limit(4).lean(),
   ]);
   return {
-    article: { ...toNewsCard(n), content: cleanHtml(n.content), date: format.formatDate(n.publishAt) },
+    article: { ...toNewsCard(n), content: n.content, date: format.formatDate(n.publishAt) },
     related: related.map(toNewsCard),
     popular: popular.map(toNewsCard),
   };

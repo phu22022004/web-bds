@@ -38,6 +38,14 @@ const BEDROOMS = [
   { value: '4', label: '4+ phòng', min: 4 },
 ];
 
+const FLOORS = [
+  { value: '1', label: '1 tầng', min: 1, max: 1 },
+  { value: '2', label: '2 tầng', min: 2, max: 2 },
+  { value: '3', label: '3 tầng', min: 3, max: 3 },
+  { value: '4', label: '4 tầng', min: 4, max: 4 },
+  { value: '5+', label: '5+ tầng', min: 5 },
+];
+
 // Sắp xếp. Luôn thêm _id để thứ tự ổn định khi trùng giá trị (tránh trùng/mất bản ghi khi phân trang).
 const SORTS = {
   newest: { publishAt: -1, _id: -1 },
@@ -53,7 +61,7 @@ const str = (v) => (typeof v === 'string' ? v.trim() : '');
 const rangeCond = (r) => {
   const c = {};
   if (r.min !== undefined) c.$gte = r.min;
-  if (r.max !== undefined) c.$lt = r.max;
+  if (r.max !== undefined) c.$lte = r.max;
   return c;
 };
 
@@ -83,6 +91,12 @@ function buildListingQuery(purpose, query = {}) {
 
   const bed = pick(BEDROOMS, str(query.bedrooms));
   if (bed) { params.bedrooms = bed.value; filter.bedrooms = { $gte: bed.min }; }
+
+  const floor = pick(FLOORS, str(query.floors));
+  if (floor) {
+    params.floors = floor.value;
+    filter.floors = floor.max !== undefined ? { $gte: floor.min, $lte: floor.max } : { $gte: floor.min };
+  }
 
   const sortKey = SORTS[str(query.sort)] ? str(query.sort) : 'newest';
   if (sortKey !== 'newest') params.sort = sortKey;
@@ -125,6 +139,6 @@ function buildNewsQuery(query = {}) {
 }
 
 module.exports = {
-  PRICE_RANGES, AREA_RANGES, BEDROOMS, PROPERTY_TYPES, escapeRegex,
+  PRICE_RANGES, AREA_RANGES, BEDROOMS, FLOORS, PROPERTY_TYPES, escapeRegex,
   buildListingQuery, buildProjectQuery, buildNewsQuery,
 };

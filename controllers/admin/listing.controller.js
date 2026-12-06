@@ -1,5 +1,9 @@
 // [GET] /admin/tin-dang  [GET] /admin/tin-dang/:id  [PATCH] duyệt/từ chối
 const adminService = require('../../services/admin.service');
+const mail = require('../../services/mail.service');
+const sse = require('../../services/sse.service');
+const User = require('../../models/user.model');
+const Listing = require('../../models/listing.model');
 
 const TABS = [
   { key: 'pending', label: 'Chờ duyệt' },
@@ -40,6 +44,16 @@ module.exports.approve = async (req, res) => {
     req.body.publishAt
   );
   if (!result) return res.status(404).json({ message: 'Không tìm thấy tin.' });
+  // Gửi email + SSE cho người đăng (không await)
+  Listing.findById(req.params.id).select('title code slug purpose user').lean().then(function (l) {
+    if (!l || !l.user) return;
+    var userId = String(l.user);
+    // SSE: push ngay lập tức nếu người bán đang online
+    sse.send(userId, 'listing_approved', { title: l.title, code: l.code });
+    User.findById(l.user).select('email').lean().then(function (u) {
+      if (u && u.email) mail.sendListingApproved(u.email, l).catch(function () {});
+    });
+  });
   res.json({ message: 'Đã duyệt tin.', status: result.status });
 };
 
@@ -53,5 +67,14 @@ module.exports.reject = async (req, res) => {
     reason
   );
   if (!result) return res.status(404).json({ message: 'Không tìm thấy tin.' });
+  // Gửi email + SSE cho người đăng
+  Listing.findById(req.params.id).select('title code slug purpose user').lean().then(function (l) {
+    if (!l || !l.user) return;
+    var userId = String(l.user);
+    sse.send(userId, 'listing_rejected', { title: l.title, code: l.code, reason: reason });
+    User.findById(l.user).select('email').lean().then(function (u) {
+      if (u && u.email) mail.sendListingRejected(u.email, l, reason).catch(function () {});
+    });
+  });
   res.json({ message: 'Đã từ chối tin.', status: result.status });
 };

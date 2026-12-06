@@ -50,7 +50,16 @@ const PROJECT_TYPES = {
 
 const DIRECTIONS = ['Đông', 'Tây', 'Nam', 'Bắc', 'Đông Nam', 'Đông Bắc', 'Tây Nam', 'Tây Bắc'];
 
+// Gói tin: key lưu DB -> { label, days, tone CSS, order ưu tiên (0=thấp) }
+const PACKAGES = {
+  thuong:      { label: 'Tin Thường',        days:  30, tone: 'neutral', order: 0, maxImages:  5, price:       0, desc: 'Miễn phí · 30 ngày · 5 ảnh' },
+  bac:         { label: 'Tin Bạc',           days:  60, tone: 'info',    order: 1, maxImages: 10, price:  200000, desc: '200.000đ · 60 ngày · 10 ảnh' },
+  vang:        { label: 'Tin Vàng',          days:  90, tone: 'gold',    order: 2, maxImages: 15, price:  500000, desc: '500.000đ · 90 ngày · 15 ảnh · Nổi bật' },
+  'kim-cuong': { label: 'Tin VIP Kim Cương', days: 180, tone: 'diamond', order: 3, maxImages: 20, price: 1000000, desc: '1.000.000đ · 180 ngày · 20 ảnh · Ưu tiên đầu' },
+};
+const PACKAGE_KEYS = Object.keys(PACKAGES);
+
 module.exports = {
   PROPERTY_TYPES, TYPES_BY_PURPOSE, PROVINCES, provinceBySlug, provinceByName,
-  PROJECT_STATUS, PROJECT_TYPES, DIRECTIONS,
+  PROJECT_STATUS, PROJECT_TYPES, DIRECTIONS, PACKAGES, PACKAGE_KEYS,
 };

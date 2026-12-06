@@ -49,7 +49,8 @@ block content
           span.name= n
     .progress-bar(aria-hidden="true"): span
 
-    form#post-form(method="post" action=actionUrl novalidate data-types=JSON.stringify(opts.types) data-max-images=opts.maxImages)
+    - const pkgMaxMap = Object.fromEntries(opts.packageKeys.map(k => [k, opts.packages[k].maxImages]))
+    form#post-form(method="post" action=actionUrl novalidate data-types=JSON.stringify(opts.types) data-max-images=opts.maxImages data-pkg-max-images=JSON.stringify(pkgMaxMap))
       input(type="hidden" name="_csrf" value=csrfToken)
 
       //- ===== Bước 1: loại tin, loại nhà đất =====
@@ -66,6 +67,16 @@ block content
               span Cho thuê
           small.field-error#e-purpose(role="alert")= errors.purpose
         +field({ name: "propertyType", label: "Loại nhà đất", kind: "select", placeholder: "Chọn loại nhà đất", options: opts.types[values.purpose === "rent" ? "rent" : "sale"] })
+        .s-field
+          span.label-text Gói tin đăng
+          .pkg-grid(role="radiogroup" aria-label="Gói tin")
+            each key in opts.packageKeys
+              - const pkg = opts.packages[key]
+              label.pkg-card(class="pkg-" + key)
+                input(type="radio" name="packageType" value=key checked=(values.packageType ? values.packageType === key : key === "thuong"))
+                span.pkg-name= pkg.label
+                span.pkg-desc= pkg.desc
+          small.field-error#e-packageType(role="alert")= errors.packageType
 
       //- ===== Bước 2: địa chỉ =====
       fieldset.step(data-step="2")
@@ -74,6 +85,15 @@ block content
         +field({ name: "district", label: "Quận / Huyện", placeholder: "Ví dụ: Cầu Giấy", maxlength: 60 })
         +field({ name: "ward", label: "Phường / Xã", placeholder: "Ví dụ: Phường Dịch Vọng", maxlength: 60, optional: true })
         +field({ name: "street", label: "Số nhà, tên đường", placeholder: "Ví dụ: 12 Trần Duy Hưng", maxlength: 80, optional: true })
+        .s-field
+          span.label-text Vị trí trên bản đồ #[span.optional (không bắt buộc)]
+          .geocode-row
+            button.btn.ghost#geocode-btn(type="button") Tìm vị trí tự động
+            span#geocode-status(role="status" aria-live="polite")
+              if values.lat && values.lng
+                | Đã có tọa độ (#{values.lat}, #{values.lng})
+          input(type="hidden" name="lat" id="f-lat" value=values.lat || "")
+          input(type="hidden" name="lng" id="f-lng" value=values.lng || "")
 
       //- ===== Bước 3: thông tin chính =====
       fieldset.step(data-step="3")
@@ -98,8 +118,10 @@ block content
           +field({ name: "bedrooms", label: "Số phòng ngủ", type: "number", inputmode: "numeric", min: 0, max: 20, optional: true })
         .two-col
           +field({ name: "bathrooms", label: "Số phòng vệ sinh", type: "number", inputmode: "numeric", min: 0, max: 20, optional: true })
+          +field({ name: "floors", label: "Số tầng", type: "number", inputmode: "numeric", min: 1, max: 99, optional: true })
+        .two-col
           +field({ name: "direction", label: "Hướng nhà", kind: "select", placeholder: "Không rõ", options: opts.directions, optional: true })
-        +field({ name: "legal", label: "Giấy tờ pháp lý", kind: "select", placeholder: "Chưa chọn", options: opts.legals, optional: true })
+          +field({ name: "legal", label: "Giấy tờ pháp lý", kind: "select", placeholder: "Chưa chọn", options: opts.legals, optional: true })
         +field({ name: "publishAt", label: "Hẹn ngày hiển thị", type: "date", optional: true, hint: "Để trống: hiển thị ngay sau khi được duyệt. Tối đa 30 ngày tới." })
 
       //- ===== Bước 4: ảnh =====
@@ -109,7 +131,7 @@ block content
           label.drop(for="f-files")
             svg: use(href="#i-image")
             strong Chọn ảnh từ thiết bị
-            span JPG, PNG hoặc WEBP · tối đa #{opts.maxImages} ảnh · mỗi ảnh ≤ 5MB
+            span JPG, PNG hoặc WEBP · tối đa #[span#hint-max-images #{opts.packages.thuong.maxImages}] ảnh (theo gói tin) · mỗi ảnh ≤ 5MB
           input#f-files.sr-only(type="file" accept="image/jpeg,image/png,image/webp" multiple)
           p.upload-status#upload-status(role="status" aria-live="polite")
           ul.thumbs#thumbs

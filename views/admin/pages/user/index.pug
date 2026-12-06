@@ -48,20 +48,4 @@ block content
   +pagination(pg, '/admin/nguoi-dung', {q: q, status: statusFilter !== 'all' ? statusFilter : ''})
 
 block scripts
-  script.
-    document.addEventListener('DOMContentLoaded', () => {
-      const csrf = document.querySelector('meta[name="csrf-token"]').content;
-      document.querySelectorAll('.js-toggle-block').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          const action = btn.dataset.status === 'blocked' ? 'Mở khóa' : 'Khóa';
-          if (!confirm(action + ' tài khoản này?')) return;
-          const r = await fetch('/admin/nguoi-dung/' + btn.dataset.id, {
-            method: 'PATCH', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
-            body: JSON.stringify({})
-          });
-          const d = await r.json();
-          if (r.ok) location.reload();
-          else alert(d.message || 'Lỗi');
-        });
-      });
-    });
+  script(src="/js/admin-user.js" defer)

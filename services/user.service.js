@@ -127,7 +127,7 @@ module.exports.changePassword = async (userId, current, next, keepSessionId) => 
   if (!u || !(await bcrypt.compare(current, u.passwordHash))) return { errors: { currentPassword: 'Mật khẩu hiện tại chưa đúng' } };
   u.passwordHash = await bcrypt.hash(next, BCRYPT_ROUNDS);
   await u.save();
-  await mongoose.connection.db.collection('sessions').deleteMany({ session: { $regex: String(u._id) }, _id: { $ne: keepSessionId } });
+  await mongoose.connection.db.collection('sessions').deleteMany({ session: { $regex: '"userId":"' + String(u._id) + '"' }, _id: { $ne: keepSessionId } });
   return { ok: true };
 };
 

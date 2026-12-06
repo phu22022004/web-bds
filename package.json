@@ -8,6 +8,7 @@
     "start": "node index.js",
     "shot": "node scripts/screenshot.js",
     "seed": "node seeds/index.js",
+    "geocode": "node scripts/geocode-listings.js",
     "test:auth": "node scripts/test-auth.js",
     "check:ui": "node scripts/check-ui.js",
     "approve": "node scripts/approve-listing.js",

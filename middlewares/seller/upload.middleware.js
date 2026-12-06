@@ -3,7 +3,7 @@
 const multer = require('multer');
 
 const MAX_FILE_MB = 5;
-const MAX_FILES = 10;
+const MAX_FILES = 20; // tối đa của gói Kim Cương
 
 const uploader = multer({
   storage: multer.memoryStorage(),

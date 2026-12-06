@@ -3,7 +3,7 @@ const Listing = require('../models/listing.model');
 const News = require('../models/news.model');
 const format = require('../helper/format');
 const { paginate } = require('../helper/pagination');
-const { buildListingQuery, PRICE_RANGES, AREA_RANGES, BEDROOMS } = require('../helper/filters');
+const { buildListingQuery, PRICE_RANGES, AREA_RANGES, BEDROOMS, FLOORS } = require('../helper/filters');
 const { PROPERTY_TYPES, TYPES_BY_PURPOSE, PROVINCES, provinceByName, DIRECTIONS } = require('../helper/constants');
 const { BASE, CARD_FIELDS, toListingCard, toNewsCard } = require('./mappers');
 
@@ -72,7 +72,9 @@ async function regionCounts(purpose, limit = 6) {
 // [GET] /nha-dat-ban hoặc /nha-dat-cho-thue
 module.exports.getListingPage = async (purpose, query) => {
   const cfg = CONFIG[purpose];
-  const { filter, sort, params, sortKey } = buildListingQuery(purpose, query);
+  const { filter, sort: baseSort, params, sortKey } = buildListingQuery(purpose, query);
+  // Ưu tiên tin gói cao hơn (Kim Cương > Vàng > Bạc > Thường), sau đó theo sort chính
+  const sort = { packageOrder: -1, ...baseSort };
 
   const total = await Listing.countDocuments(filter);
   const pg = paginate({ page: query.page, limit: PAGE_SIZE, total });
@@ -97,6 +99,7 @@ module.exports.getListingPage = async (purpose, query) => {
     priceOptions: PRICE_RANGES[purpose],
     areaOptions: AREA_RANGES,
     bedroomOptions: BEDROOMS,
+    floorOptions: FLOORS,
     regions: regions.map((r) => ({ ...r, url: `${BASE[purpose]}?province=${r.slug}` })),
     news: news.map((n) => ({ title: n.title, url: `/tin-tuc/${n.slug}` })),
     hasFilter: Object.keys(params).some((k) => k !== 'sort'),
@@ -104,13 +107,15 @@ module.exports.getListingPage = async (purpose, query) => {
 };
 
 // [GET] /nha-dat-ban/:slug  (trả null nếu không có hoặc chưa được duyệt)
-module.exports.getListingDetail = async (purpose, slug) => {
-  // findOneAndUpdate: tìm và tăng lượt xem trong 1 truy vấn
-  const l = await Listing.findOneAndUpdate(
-    { slug, purpose, ...ACTIVE },
-    { $inc: { views: 1 } },
-    { returnDocument: 'after' }
-  ).populate('project', 'name slug').lean();
+// incrementViews: false khi đã đếm lượt xem trong phiên này (debounce bằng cookie)
+module.exports.getListingDetail = async (purpose, slug, incrementViews = true) => {
+  const l = incrementViews
+    ? await Listing.findOneAndUpdate(
+        { slug, purpose, ...ACTIVE },
+        { $inc: { views: 1 } },
+        { returnDocument: 'after' }
+      ).populate('project', 'name slug').lean()
+    : await Listing.findOne({ slug, purpose, ...ACTIVE }).populate('project', 'name slug').lean();
   if (!l) return null;
 
   const similar = await Listing.find({
@@ -126,7 +131,10 @@ module.exports.getListingDetail = async (purpose, slug) => {
       images: l.images || [],
       project: l.project,
       views: l.views,
-      hasOwner: !!l.user, // tin có tài khoản người đăng mới nhận được yêu cầu liên hệ (tin dữ liệu mẫu thì không)
+      hasOwner: !!l.user,
+      packageLabel: card.packageLabel,
+      packageTone: card.packageTone,
+      location: l.location && l.location.lat ? { lat: l.location.lat, lng: l.location.lng } : null,
       priceText: format.formatPrice(l.price, l.priceUnit),
       areaText: format.formatArea(l.area),
       fullAddress: format.formatFullAddress(l.address),
@@ -135,6 +143,7 @@ module.exports.getListingDetail = async (purpose, slug) => {
       legal: l.legal,
       bedrooms: l.bedrooms,
       bathrooms: l.bathrooms,
+      floors: l.floors,
       contactName: l.contact && l.contact.name,
       phoneMasked: format.maskPhone(l.contact && l.contact.phone),
       postedAt: format.formatDate(l.publishAt),

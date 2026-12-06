@@ -45,6 +45,10 @@ block content
             tr
               th Phòng vệ sinh
               td= listing.bathrooms
+          if listing.floors
+            tr
+              th Số tầng
+              td= listing.floors
           if listing.direction
             tr
               th Hướng
@@ -94,39 +98,4 @@ block content
         button#rejectDetailCancel.btn.btn-ghost(type="button") Hủy
 
 block scripts
-  script.
-    document.addEventListener('DOMContentLoaded', () => {
-      const csrf = document.querySelector('meta[name="csrf-token"]').content;
-      const approveBtn = document.querySelector('.js-approve-detail');
-      const rejectBtn = document.querySelector('.js-reject-detail');
-      if (!approveBtn) return;
-      const id = approveBtn.dataset.id;
-
-      approveBtn.addEventListener('click', async () => {
-        if (!confirm('Duyệt tin này?')) return;
-        const r = await fetch('/admin/tin-dang/' + id + '/duyet', {
-          method: 'PATCH', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
-          body: JSON.stringify({})
-        });
-        const d = await r.json();
-        alert(d.message);
-        if (r.ok) location.href = '/admin/tin-dang';
-      });
-
-      const modal = document.getElementById('rejectModalDetail');
-      const textarea = document.getElementById('rejectReasonDetail');
-      const errEl = document.getElementById('rejectReasonDetailError');
-      rejectBtn.addEventListener('click', () => { modal.hidden = false; textarea.focus(); });
-      document.getElementById('rejectDetailCancel').addEventListener('click', () => { modal.hidden = true; });
-      document.getElementById('rejectDetailOk').addEventListener('click', async () => {
-        const reason = textarea.value.trim();
-        if (!reason) { errEl.textContent = 'Vui lòng nhập lý do.'; return; }
-        const r = await fetch('/admin/tin-dang/' + id + '/tu-choi', {
-          method: 'PATCH', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
-          body: JSON.stringify({ reason })
-        });
-        const d = await r.json();
-        if (r.ok) { alert(d.message); location.href = '/admin/tin-dang'; }
-        else errEl.textContent = d.message;
-      });
-    });
+  script(src="/js/admin-listing-detail.js" defer)

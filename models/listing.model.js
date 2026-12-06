@@ -23,6 +23,7 @@ const listingSchema = new mongoose.Schema(
     },
     bedrooms: Number,
     bathrooms: Number,
+    floors: { type: Number, default: 0 },
     direction: String,
     legal: String,
     images: [String],
@@ -31,13 +32,16 @@ const listingSchema = new mongoose.Schema(
     // "Sắp hết hạn" không lưu ở đây: tính từ status = active và expiresAt còn <= 3 ngày
     status: {
       type: String,
-      enum: ['draft', 'pending', 'scheduled', 'active', 'hidden', 'expired', 'rejected'],
+      enum: ['draft', 'awaiting_payment', 'pending', 'scheduled', 'active', 'hidden', 'expired', 'rejected'],
       default: 'pending',
     },
     rejectReason: String,
     publishAt: { type: Date, default: Date.now },
     expiresAt: Date,
     views: { type: Number, default: 0 },
+    packageType:  { type: String, enum: ['thuong', 'bac', 'vang', 'kim-cuong'], default: 'thuong' },
+    packageOrder: { type: Number, default: 0 }, // 0–3, dùng để sắp xếp ưu tiên (không dùng $switch trong sort)
+    location: { lat: Number, lng: Number }, // tọa độ bản đồ Leaflet (tùy chọn)
     featured: { type: Boolean, default: false },
     badge: String, // nhãn nhỏ trên ảnh: "Tin nổi bật", "VIP", "Giá tốt"
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }, // người đăng (GĐ3)
@@ -53,6 +57,8 @@ const listingSchema = new mongoose.Schema(
 listingSchema.index({ status: 1, purpose: 1, 'address.province': 1, price: 1 });
 listingSchema.index({ status: 1, purpose: 1, publishAt: -1 });
 listingSchema.index({ title: 'text' });
+// Index cho seller dashboard: lọc theo chủ sở hữu
+listingSchema.index({ user: 1, status: 1, createdAt: -1 });
 
 // Plugin slug gắn trực tiếp vào schema (không dùng mongoose.plugin toàn cục) để không phụ thuộc thứ tự nạp file
 listingSchema.plugin(slugUpdater);

@@ -1,6 +1,7 @@
 extends ../../layouts/default
 
 block content
+  //- Hàng thống kê chính
   .admin-stats
     a.admin-stat-card(href="/admin/tin-dang?tab=pending")
       .admin-stat-icon.warning
@@ -27,8 +28,69 @@ block content
         strong.admin-stat-num= counts.totalProjects
         span Dự án
 
+  //- Hàng thống kê phụ (7 ngày qua + phân bổ gói tin)
+  .admin-sub-stats
+    .admin-sub-card
+      span.sub-label Tin mới trong 7 ngày
+      strong.sub-num= counts.newListingsWeek
+    .admin-sub-card
+      span.sub-label Người dùng mới 7 ngày
+      strong.sub-num= counts.newUsersWeek
+    .admin-sub-card
+      span.sub-label Tin đang hiển thị
+      strong.sub-num= counts.activeListings
+    .admin-sub-card
+      span.sub-label Tin bị từ chối
+      strong.sub-num= counts.rejectedListings
+
+  //- Phân bổ gói tin
+  .admin-pkg-row
+    h2.admin-section-title Phân bổ gói tin
+    .admin-pkg-bars
+      - var pkgList = [['thuong','Thường','neutral'],['bac','Bạc','info'],['vang','Vàng','gold'],['kim-cuong','Kim Cương','diamond']]
+      each p in pkgList
+        - var cnt = counts.pkgMap[p[0]] || 0
+        - var pct = counts.totalListings ? Math.round(cnt / counts.totalListings * 100) : 0
+        .pkg-bar-row
+          span.pkg-bar-label
+            span.d-pkg(class="tone-" + p[2])= p[1]
+          .pkg-bar-track
+            .pkg-bar-fill(style="width:" + pct + "%" class="tone-" + p[2])
+          span.pkg-bar-count= cnt + " tin (" + pct + "%)"
+
+  //- Tin chờ duyệt gần đây
+  .admin-recent
+    .admin-recent-head
+      h2.admin-section-title Tin chờ duyệt gần đây
+      a(href="/admin/tin-dang?tab=pending") Xem tất cả →
+    if recentPending.length
+      table.admin-table
+        thead
+          tr
+            th Mã tin
+            th Tiêu đề
+            th Người đăng
+            th Gói
+            th Ngày đăng
+            th
+        tbody
+          each r in recentPending
+            tr
+              td: code= r.code
+              td
+                a(href="/admin/tin-dang/" + r.id style="color:var(--color-primary);font-weight:600")= r.title.length > 40 ? r.title.slice(0,40)+'…' : r.title
+              td= r.sellerName || '—'
+              td
+                span.d-pkg(class="tone-" + r.packageTone)= r.packageLabel
+              td= r.createdAt || '—'
+              td
+                a.admin-btn.sm(href="/admin/tin-dang/" + r.id) Xem & Duyệt
+    else
+      p.admin-empty Không có tin nào đang chờ duyệt. 🎉
+
+  //- Thao tác nhanh
   .admin-quick-links
-    h2 Thao tác nhanh
+    h2.admin-section-title Thao tác nhanh
     .admin-quick-grid
       a.admin-quick-item(href="/admin/tin-dang?tab=pending")
         svg: use(href="#i-check")
