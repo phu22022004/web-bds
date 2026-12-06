@@ -116,38 +116,46 @@
     }, 4500);
   }
 
-  // Tăng badge chuông +1
-  function incrementBellBadge() {
+  // Đặt số badge chuông theo giá trị server trả về (0 thì ẩn badge)
+  function setBellBadge(n) {
     var badge = document.querySelector('#bell-btn .bell-badge');
-    if (badge) {
-      var n = parseInt(badge.textContent, 10) || 0;
-      n++;
-      badge.textContent = n > 9 ? '9+' : n;
-    } else if (bellBtn) {
-      var nb = document.createElement('span');
-      nb.className = 'bell-badge';
-      nb.textContent = '1';
-      bellBtn.appendChild(nb);
+    if (n > 0) {
+      var text = n > 9 ? '9+' : String(n);
+      if (badge) badge.textContent = text;
+      else if (bellBtn) {
+        var nb = document.createElement('span');
+        nb.className = 'bell-badge';
+        nb.textContent = text;
+        bellBtn.appendChild(nb);
+      }
+    } else if (badge) {
+      badge.remove();
     }
   }
 
-  // ---------------- SSE: nhận thông báo real-time ----------------
-  if (window.EventSource) {
-    var es = new EventSource('/nguoi-ban/events');
-    es.addEventListener('listing_approved', function (e) {
-      var d = JSON.parse(e.data);
-      showSellerToast('Tin "' + (d.code || d.title) + '" đã được duyệt và đang hiển thị!', 'success');
-    });
-    es.addEventListener('listing_rejected', function (e) {
-      var d = JSON.parse(e.data);
-      showSellerToast('Tin "' + (d.code || d.title) + '" bị từ chối: ' + (d.reason || ''), 'danger');
-      incrementBellBadge();
-    });
-    es.addEventListener('new_lead', function (e) {
-      var d = JSON.parse(e.data);
-      showSellerToast('Khách hàng mới liên hệ về tin ' + (d.listingCode || ''), 'info');
-      incrementBellBadge();
-    });
-    es.onerror = function () { es.close(); };
+  // Hiện toast cho 1 thông báo theo loại
+  function notifyToast(item) {
+    var d = item.data || {};
+    if (item.type === 'listing_approved') showSellerToast('Tin "' + (d.code || d.title || '') + '" đã được duyệt và đang hiển thị!', 'success');
+    else if (item.type === 'listing_rejected') showSellerToast('Tin "' + (d.code || d.title || '') + '" bị từ chối: ' + (d.reason || ''), 'danger');
+    else if (item.type === 'new_lead') showSellerToast('Khách hàng mới liên hệ về tin ' + (d.listingCode || ''), 'info');
   }
+
+  // ---------------- Polling thông báo (thay SSE để chạy được trên serverless/Vercel) ----------------
+  // Chỉ hiện thông báo phát sinh SAU khi mở trang; mỗi lần poll cập nhật lại badge theo server.
+  var notiSince = new Date().toISOString();
+  function pollNotifications() {
+    fetch('/nguoi-ban/thong-bao?since=' + encodeURIComponent(notiSince), { headers: { Accept: 'application/json' } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (res) {
+        if (!res) return;
+        if (res.items && res.items.length) {
+          res.items.forEach(notifyToast);
+          notiSince = res.items[res.items.length - 1].createdAt;
+        }
+        if (typeof res.attention === 'number') setBellBadge(res.attention);
+      })
+      .catch(function () {});
+  }
+  setInterval(pollNotifications, 30000);
 })();

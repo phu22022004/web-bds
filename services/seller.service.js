@@ -263,8 +263,8 @@ async function createLead(purpose, slug, { name, phone, message }) {
   const l = await Listing.findOne({ slug, purpose, status: 'active', deleted: { $ne: true } }).select('user title code').lean();
   if (!l || !l.user) return null;
   await Lead.create({ listing: l._id, seller: l.user, name, phone, message });
-  // SSE: thông báo real-time nếu người bán đang online
-  try { require('./sse.service').send(String(l.user), 'new_lead', { listingCode: l.code, listingTitle: l.title }); } catch (e) {}
+  // Lưu thông báo cho người bán (client lấy qua polling)
+  require('./notification.service').create(String(l.user), 'new_lead', { listingCode: l.code, listingTitle: l.title });
   return { ok: true };
 }
 

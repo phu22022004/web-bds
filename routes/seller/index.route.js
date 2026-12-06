@@ -7,7 +7,7 @@ const limit = require('../../middlewares/client/rate-limit.middleware');
 const dashboard = require('../../controllers/seller/dashboard.controller');
 const listing = require('../../controllers/seller/listing.controller');
 const payment = require('../../controllers/seller/payment.controller');
-const sseCtrl = require('../../controllers/seller/sse.controller');
+const notification = require('../../controllers/seller/notification.controller');
 const lead = require('../../controllers/seller/lead.controller');
 const account = require('../../controllers/seller/account.controller');
 
@@ -29,7 +29,7 @@ router.patch('/tin-dang/:id/gia-han', listing.changeStatus('renew'));
 router.delete('/tin-dang/:id', listing.deleteItem);
 router.post('/anh', limit.upload, uploadMw.images, listing.uploadImages);
 
-router.get('/events', sseCtrl.stream);
+router.get('/thong-bao', notification.poll);
 
 router.get('/thanh-toan/:id', payment.index);
 router.post('/thanh-toan/:id/xac-nhan', payment.confirm);

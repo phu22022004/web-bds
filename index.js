@@ -73,6 +73,12 @@ app.use(express.urlencoded({ extended: false, limit: '20kb' }));
 app.use(express.json({ limit: '20kb' }));
 app.use(methodOverride('_method')); // form HTML chỉ có GET/POST: ?_method=PATCH|DELETE để dùng các method khác
 
+// Đảm bảo đã kết nối MongoDB trước khi xử lý request (cần cho serverless như Vercel, nơi không có
+// bước connect lúc khởi động). Đặt sau static để tải file tĩnh không phải chờ DB. Kết nối được cache.
+app.use(async (req, res, next) => {
+  try { await database.connect(); next(); } catch (e) { next(e); }
+});
+
 app.use(sessionConfig());
 app.use(flash());
 app.use(sessionSave); // lưu session xong rồi mới redirect (tránh mất thông báo flash)
@@ -82,6 +88,21 @@ app.use(csrf); // sau commonMiddleware để trang lỗi 403 vẫn có menu
 app.use(system.prefixAdmin,  adminRoutes);  // admin: /admin/*
 app.use(system.prefixSeller, sellerRoutes); // kênh người bán: /nguoi-ban/*
 app.use('/', clientRoutes);
+
+// Bảo trì định kỳ qua Vercel Cron (serverless không chạy setInterval được).
+// Bảo vệ bằng CRON_SECRET: Vercel tự gửi header "Authorization: Bearer <CRON_SECRET>".
+app.get('/internal/maintenance', async (req, res) => {
+  const secret = process.env.CRON_SECRET;
+  const sent = (req.get('authorization') || '').replace(/^Bearer\s+/i, '') || req.query.key;
+  if (!secret || sent !== secret) return res.status(401).json({ message: 'Unauthorized' });
+  try {
+    await sellerService.runMaintenance();
+    res.json({ ok: true, at: new Date().toISOString() });
+  } catch (e) {
+    console.error('[Bảo trì]', e.message);
+    res.status(500).json({ ok: false });
+  }
+});
 
 // 404: không có route nào khớp
 app.use((req, res) => {
@@ -114,17 +135,22 @@ app.use((err, req, res, next) => {
   });
 });
 
-// Kết nối MongoDB xong mới nhận request
-database
-  .connect()
-  .then(() => {
-    // Bảo trì định kỳ: tin hết hạn -> expired, tin hẹn giờ đến giờ -> active (lúc khởi động và mỗi 10 phút)
-    const maintain = () => sellerService.runMaintenance().catch((e) => console.error('[Bảo trì]', e.message));
-    maintain();
-    setInterval(maintain, 10 * 60 * 1000).unref();
-    app.listen(port, () => console.log('Nhà Việt đang chạy tại http://localhost:' + port));
-  })
-  .catch((err) => {
-    console.error('Không kết nối được MongoDB:', err.message);
-    process.exit(1);
-  });
+// Chạy server liên tục (local, Render, Railway): kết nối DB, chạy bảo trì định kỳ rồi lắng nghe cổng.
+// Trên serverless (Vercel) file này được import nên require.main !== module -> chỉ export app, không listen.
+if (require.main === module) {
+  database
+    .connect()
+    .then(() => {
+      // Bảo trì định kỳ: tin hết hạn -> expired, tin hẹn giờ đến giờ -> active (lúc khởi động và mỗi 10 phút)
+      const maintain = () => sellerService.runMaintenance().catch((e) => console.error('[Bảo trì]', e.message));
+      maintain();
+      setInterval(maintain, 10 * 60 * 1000).unref();
+      app.listen(port, () => console.log('Nhà Việt đang chạy tại http://localhost:' + port));
+    })
+    .catch((err) => {
+      console.error('Không kết nối được MongoDB:', err.message);
+      process.exit(1);
+    });
+}
+
+module.exports = app;
